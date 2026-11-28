@@ -455,6 +455,8 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="tiers" id="tiers"></div>
   <div class="calb" id="calBox"></div>
   <div class="goal" id="myMed"></div>
+  <div class="goal" id="planBox"></div>
+  <button class="tgl on" id="lembTgl"><span><b>Lembrete nos dias de treino</b><span id="lembSub"></span></span><span class="sw"></span></button>
   <div class="sec"><h2>Ranking</h2><span class="mut sm">% do plano cumprido</span></div>
   <div class="list stg" id="rank"></div>
   <div class="sec"><h2>Mural de medalhas</h2><span class="mut sm">outubro</span></div>
@@ -527,6 +529,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <button data-go="evolucao"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 6-8"/></svg></i>Evolução</button>
 </div></nav>
 <div class="sv" id="sv" role="dialog" aria-label="Stories"><div class="bgi" id="svBg"></div><div class="bars2" id="svBars"></div><div class="svh"><span id="svAv"></span><div><b id="svWho"></b><em id="svTime"></em></div><button class="svx" id="svClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button class="tapL" id="svPrev" aria-label="Story anterior"></button><button class="tapR" id="svNext" aria-label="Próximo story"></button><div class="svt"><span id="svTag"></span><p id="svText"></p></div></div>
+<div class="modal" id="mDias" role="dialog" aria-label="Mudar dias de treino"><div class="sheet2"><div class="grab"></div><h2>Quantos dias você consegue treinar?</h2><div class="mut sm" style="margin-top:4px">Escolha o que cabe na sua rotina. Seu treino muda agora; no desafio, a nova meta começa no dia 1º do próximo mês.</div><div class="obo" id="diasOpts"></div><button class="btn full" data-close style="margin-top:10px;color:var(--mut)">Cancelar</button></div></div>
 <div class="modal" id="mFim" role="dialog" aria-label="Treino finalizado"><div class="sheet2" style="text-align:center"><div class="grab"></div><div class="fimIco"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="fimT">Treino finalizado!</h2><div class="mut sm" id="fimS" style="margin-top:4px"></div><div class="fimSt" id="fimSt"></div><button class="btn or full" id="fimHome">Voltar ao início</button><button class="btn full" id="fimPost" style="margin-top:8px">Postar no Mural</button></div></div>
 <div class="modal" id="mFicha" role="dialog" aria-label="Ficha do aluno"><div class="sheet2"><div class="grab"></div><div id="fichaBox"></div><button class="btn full" data-close style="margin-top:10px;color:var(--mut)">Fechar</button></div></div>
 <div class="modal" id="mRules" role="dialog" aria-label="Regras do Mural"><div class="sheet2"><div class="grab"></div><h2>Regras do Mural</h2><div class="mut sm" style="margin-top:4px">O Mural é da Style Fitness. Leia antes de postar pela primeira vez.</div>
@@ -632,7 +635,7 @@ function schedule(){ const d=parseInt(obAns.dias)||5, lv=nivel();
   return lv==='ini' ? {name:'Corpo inteiro 3x + 3 dias de cardio', note:'Para quem está começando, alternar musculação e cardio protege a recuperação.', days:['FBA','CARDIO','FBB','CARDIO','FBA','CARDIO',0]} : {name:'ABC 2x (segunda a sábado)', note:'Cada músculo treinado 2 vezes na semana, com treinos mais curtos.', days:['PUSH','PULL','LEGS','PUSH','PULL','LEGS',0]};
 }
 let TR = {}, WEEK = [], PLAN = null; const done = {};
-function buildPlan(){ PLAN = schedule(); TR = {}; const keyOf = {}; let li = 0;
+function buildPlan(){ lockDias = parseInt(obAns.dias)||5; PLAN = schedule(); TR = {}; const keyOf = {}; let li = 0;
   WEEK = DAYN.map((dn,i)=>{ const w = PLAN.days[i]; if (!w) return [dn,null]; if (!keyOf[w]){ const L= w==='CARDIO' ? 'Z' : 'ABCDEF'[li++]; keyOf[w]=L; const exs=W[w].ex.map(byName).filter(Boolean); TR[L]={n:W[w].n, d:DAYF[dn], c:(exs.find(e=>e[2])||[])[2]||null, ex:exs, w}; } return [dn,keyOf[w]]; });
   Object.keys(TR).forEach(k=>{ done[k]=new Set(); }); if (done.A) done.A.add(0);
   curTr = WEEK[0][1] || 'A'; }
@@ -666,12 +669,13 @@ const MED = (t,s=18) => { if(!t) return ''; const [a,b]=MEDC[t]; return `<svg wi
 const tierOf = pct => pct>=1 ? 'ouro' : pct>=.75 ? 'prata' : pct>=.5 ? 'bronze' : null;
 const LASTMED = {'Ana Paula':'ouro','Bruno Santos':'ouro','Carla Mendes':'ouro','Fernanda Lima':'ouro','Matheus Oliveira':'ouro','Júlia Torres':'prata','Lucas (você)':'prata','Diego Rocha':'prata','Gustavo Alves':'prata','Marcos Vieira':'bronze','Paula Costa':'bronze'};
 const medOn = (who,s=16) => LASTMED[who] ? `<span class="md">${MED(LASTMED[who],s)}</span>` : '';
-function rankNow(){ return RANK.map(r=>{ const me=!!r[3], dpw = me ? (parseInt(obAns.dias)||5) : r[4], E = NOV_SOFAR + (me&&checked?1:0), exp = Math.max(1,Math.round(E*dpw/6));
+function rankNow(){ return RANK.map(r=>{ const me=!!r[3], dpw = me ? (lockDias||parseInt(obAns.dias)||5) : r[4], E = NOV_SOFAR + (me&&checked?1:0), exp = Math.max(1,Math.round(E*dpw/6));
   const f = me ? Math.round(Math.max(1,Math.round(NOV_SOFAR*dpw/6))*0.84) + (checked?1:0) : r[2]; const pct=Math.min(1,f/exp); return {n:r[0],ini:r[1],me,dpw,f,exp,pct,t:tierOf(pct)}; })
   .sort((a,b)=>b.pct-a.pct || a.n.localeCompare(b.n)).map((x,_,A)=>Object.assign(x,{pos:A.filter(y=>y.pct>x.pct).length+1})); }
 const rkRow = x => `<div class="rk${x.me?' me':''}"><span class="pos">${x.pos}</span><span class="ini">${x.ini}${x.t?`<span class="md">${MED(x.t,16)}</span>`:''}</span><span class="nm">${x.n}<small>${x.f} de ${x.exp} treinos · plano de ${x.dpw} ${x.dpw>1?'dias':'dia'}</small></span><span class="pt">${Math.round(x.pct*100)}%</span></div>`;
 const SUG = {'Supino reto com barra':{from:['50','50','45','45'],to:['55','55','50','50'],msg:'Você fez todas as repetições com 50 kg nos últimos 2 treinos.'},'Agachamento livre':{from:['80','80','75','75'],to:['85','85','80','80'],msg:'Você fez todas as repetições com 80 kg nos últimos 2 treinos.'}};
 const applied = {};
+let lockDias = null, lembOn = true;
 let checked = false, setsDone = {}, tLeft = 0, tTotal = 0, tInt = null;
 const restSec = r => /min/.test(r) ? parseInt(r)*60 : parseInt(r);
 const mmss = n => Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -889,6 +893,13 @@ function render(){
   $('myMed').innerHTML = `<div class="mm">${me.t?MED(me.t,44):`<span style="width:44px;height:55px;display:grid;place-items:center;color:var(--mut);font-size:26px">–</span>`}<div class="gr"><b>Sua medalha de novembro</b><div class="os">${me.t?'Rumo à '+nome[me.t]:'Ainda sem medalha'}</div><div class="mut sm">${me.f} de ${me.exp} treinos do plano até agora · faltam 2 dias de academia aberta</div></div></div><div class="mbar"><i style="width:${Math.round(me.pct*100)}%"></i></div><div class="mut sm" style="margin-top:8px">${me.t==='ouro'?'Você não faltou nenhum treino. Mantenha até o fim do mês!':`Você faltou ${falt} ${falt>1?'treinos':'treino'} do plano. O ouro volta a valer em dezembro, mas a ${me.t==='prata'?'prata':me.t==='bronze'?'bronze':'medalha'} ainda está garantida se você vier.`}</div><button class="btn or full" style="margin-top:14px" id="checkin"></button><div class="mut xs" style="margin-top:8px;text-align:center">${nOuro} alunos estão no ritmo do ouro em novembro</div>`;
   $('checkin').textContent = checked ? 'Check-in feito hoje' : 'Fazer check-in (QR da recepção)'; $('checkin').style.opacity = checked ? .6 : 1;
   $('rank').innerHTML = R.map(rkRow).join('');
+  { const nd = parseInt(obAns.dias)||5, pend = nd !== lockDias, dl = n => `${n} ${n>1?'dias':'dia'} por semana`;
+    $('planBox').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Seu plano no desafio</b><div class="os" style="font-size:22px;margin-top:2px">${dl(lockDias)}</div></div><button class="postbtn" id="openDias" style="background:var(--card2);color:var(--ink)">Mudar dias</button></div>`
+      + (pend ? `<div class="calb" style="margin-top:12px"><span>Seu treino já está com <b>${dl(nd)}</b>. No desafio, novembro continua contando ${lockDias} e a nova meta de ${nd} começa em <b>1º de dezembro</b>.</span></div>`
+              : `<div class="mut sm" style="margin-top:8px">Pode mudar quando quiser. O desafio do mês conta o plano que estava valendo no dia 1º, e a mudança vale a partir do mês seguinte.</div>`); }
+  { const H = {Manhã:'9h',Tarde:'15h',Noite:'19h'}[obAns.hora] || '18h';
+    $('lembTgl').classList.toggle('on', lembOn);
+    $('lembSub').textContent = lembOn ? `Se você não fizer check-in até as ${H} num dia de treino, o app te lembra. Nos dias de descanso, nada.` : 'Desligado. Você não recebe aviso nos dias de treino.'; }
   { const ouros = Object.keys(LASTMED).filter(k=>LASTMED[k]==='ouro'); const ini = n => (RANK.find(r=>r[0]===n)||[0,n.split(' ').map(w=>w[0]).join('')])[1];
     $('medWall').innerHTML = `<span class="badge gold">MEDALHAS DE OUTUBRO</span><b style="display:block;margin-top:8px;font-size:16px">7 alunos não faltaram nenhum treino</b><span class="mut sm">Outubro teve ${OUT_OPEN} dias de academia aberta</span><div class="mwav">${ouros.map(n=>`<span title="${n}">${ini(n)}<span class="md">${MED('ouro',15)}</span></span>`).join('')}<span style="font-size:12px;color:var(--mut)">+2</span></div><div class="mwc"><span>${MED('ouro',13)} 7 ouro</span><span>${MED('prata',13)} 18 prata</span><span>${MED('bronze',13)} 25 bronze</span></div>`; }
   const days=[['Seg',212],['Ter',198],['Qua',176],['Qui',169],['Sex',151],['Sáb',88],['Dom',52]], mx=212;
@@ -965,6 +976,10 @@ document.addEventListener('click', ev => {
   if (d.share){ shareId=d.share; const p=POSTS.find(x=>x.id===d.share); $('story').style.backgroundImage = p.img?`url(${IM[p.img]})`:'linear-gradient(135deg,#3A2412,#0A0A0B)'; $('stTitle').textContent=p.st; $('stTag').textContent=p.stt; $('mShare').classList.add('on'); return; }
   if (d.close !== undefined){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); return; }
   if (b.id === 'doShare'){ $('mShare').classList.remove('on'); toast('Abrindo o Instagram com a moldura (simulado na demo)'); return; }
+  if (b.id === 'openDias'){ const nd=parseInt(obAns.dias)||5; $('diasOpts').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-dias="${n}" class="${n===nd?'on':''}">${n} ${n>1?'dias':'dia'}<span>${n===lockDias?'meta atual do desafio':n===1?'manutenção':n<=3?'cabe numa rotina corrida':'rotina mais livre'}</span></button>`).join(''); $('mDias').classList.add('on'); return; }
+  if (d.dias){ const n=+d.dias, keep=lockDias; $('mDias').classList.remove('on'); if(n===(parseInt(obAns.dias)||5)) return; obAns.dias = n+(n>1?' dias':' dia'); buildPlan(); lockDias=keep; render();
+    toast(n===keep ? 'Plano de volta ao original' : `Treino atualizado para ${n} ${n>1?'dias':'dia'}. No desafio, vale a partir de 1º de dezembro.`); return; }
+  if (b.id === 'lembTgl'){ lembOn=!lembOn; render(); if(lembOn){ const k=WEEK[0][1]||'A'; $('pushT').textContent=`Hoje é dia de ${k==='Z'?'cardio':'Treino '+k}`; $('pushP').textContent='Ainda dá tempo! Seu treino está pronto no app. Se hoje não der, tudo bem: amanhã tem mais.'; $('push').classList.add('on'); clearTimeout(pushT); pushT=setTimeout(()=>$('push').classList.remove('on'),4500); } else toast('Lembretes desligados'); return; }
   if (b.id === 'fimHome'){ leaveFim(); return; }
   if (b.id === 'fimPost'){ $('mFim').classList.remove('on'); go('mural'); setTimeout(()=>$('newPost').click(), 450); return; }
   if (b.id === 'newPost'){ if(isMinor()) return; if(!checked){ toast('Faça check-in na academia para postar'); $('mQR').classList.add('on'); return; } if(postedToday){ toast('Você já postou hoje. Volte amanhã!'); return; } if(!rulesOk){ $('mRules').classList.add('on'); return; } postKind='treino'; postPhoto=false; renderComposer(); $('capIn').value=`${KINDS.treino.ab}! Bora.`; $('blurTgl').classList.toggle('on',blurOn); $('mPost').classList.add('on'); return; }
