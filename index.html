@@ -288,6 +288,11 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .fq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .fq div{background:var(--card);border-radius:14px;padding:12px}.fq span{display:block;font-size:11.5px;color:var(--mut)}.fq b{font-size:15px}
 .alert{display:flex;gap:10px;align-items:flex-start;background:#3A1515;border:1px solid #7F2B2B;color:#FECACA;border-radius:14px;padding:12px;margin-top:12px;font-size:14px}
+.fh{margin:16px 0 0;font-size:12px;letter-spacing:.6px;color:var(--or);font-weight:800}
+.ptags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pt{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--brown);color:var(--or)}
+.pt.red{background:#3A1515;color:#FCA5A5}
+#v-prof .ptop img{width:40px;height:40px}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -297,6 +302,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 <section class="view on" id="v-splash">
   <div style="margin-top:4vh"><img id="logoImg" alt="Style Fitness Academia — No pain, no gain"><p>Seu treino com os professores da Style Fitness, na palma da mão.</p></div>
   <div class="sbtns"><button class="cta" id="enterAluno">Entrar como aluno <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button class="cta ghost" id="enterProf">Entrar como professor</button>
   <button class="cta ghost" data-go="painel">Ver painel da academia</button></div>
 </section>
 
@@ -417,6 +423,21 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="foot">Demonstração K8 · nomes e números de exemplo</div>
 </div></section>
 
+<section class="view" id="v-prof"><div class="stg">
+  <div class="ptop"><div class="brand"><img class="faceG" alt="" style="border-radius:50%"><div><b>ÁREA DO PROFESSOR</b><small>Prof. Gabriela · Style Fitness</small></div></div><button class="lk" data-go="splash">Sair</button></div>
+  <h1>Bom dia, Gabriela</h1>
+  <div class="mut sm" style="margin-top:4px">Sábado · 4 alunos no salão agora</div>
+  <button class="chal" id="profDica" style="margin-top:16px"><span class="tro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="2.2" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></span><span><b>Postar a dica do dia</b><span>Grave 15 segundos. Vai para os stories dos alunos.</span></span></button>
+  <div class="sec"><h2>No salão agora</h2><span class="mut sm">check-in de hoje</span></div>
+  <div class="list" id="profNow"></div>
+  <div class="sec"><h2>Todos os alunos</h2><span class="mut sm" id="profCount"></span></div>
+  <label class="search" style="margin-top:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" placeholder="Buscar aluno" aria-label="Buscar aluno"></label>
+  <div class="chips" id="profChips"></div>
+  <div class="list" id="profAll"></div>
+  <div class="box"><h4>PRIVACIDADE</h4><p>O professor vê só o que precisa para orientar o treino. Telefone e contato dos alunos não aparecem aqui, e o acesso é desativado pelo dono quando o professor sai da academia.</p></div>
+  <div class="foot">Demonstração K8 · alunos e respostas de exemplo</div>
+</div></section>
+
 <section class="view" id="v-evolucao">
   <h1>Sua evolução</h1>
   <div class="mut sm" style="margin-top:4px">Carga máxima nas últimas 8 semanas</div>
@@ -523,24 +544,49 @@ const thumb = e => e[2] ? `<span class="th" style="${bg(e[2])}"><span class="pl"
 let tt; const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),1900); };
 const now = () => document.querySelector('.view.on').id.slice(2);
 const TABS = ['home','treinos','mural','desafio','evolucao'];
-const DEPTH = {splash:0, boas:1, painel:1, mural:1, home:1, treinos:1, biblioteca:2, desafio:1, evolucao:1, treino:2, ex:3};
+const DEPTH = {splash:0, boas:1, prof:1, painel:1, mural:1, home:1, treinos:1, biblioteca:2, desafio:1, evolucao:1, treino:2, ex:3};
 const RISK = [['Rafaela Nunes','RN',12,3],['Thiago Moreira','TM',10,5],['Bianca Freitas','BF',9,2],['Eduardo Pires','EP',8,4]];
 const sentWA = new Set();
 const OBQ = [
- ['Qual é o seu objetivo?','obj',[['Ganhar massa','hipertrofia'],['Emagrecer','queimar gordura'],['Definir','perder gordura e manter músculo'],['Saúde e disposição','treinar com constância'],['Força','levantar mais peso']]],
- ['Há quanto tempo você treina?','exp',[['Nunca treinei','vou começar agora'],['Até 3 meses','ainda me adaptando'],['De 3 meses a 1 ano','já conheço o básico'],['De 1 a 2 anos','treino com frequência'],['Mais de 2 anos','experiente']]],
- ['Quanto tempo você tem por treino?','tempo',[['30 minutos','treino rápido'],['45 minutos','o mais comum'],['1 hora','treino completo'],['Mais de 1 hora','sem pressa']]],
- ['Em que horário você costuma treinar?','hora',[['Manhã','6h às 12h'],['Tarde','12h às 18h'],['Noite','18h às 22h'],['Varia','depende do dia']]],
- ['Sente alguma dor ou tem alguma lesão?','dor',[['Não','estou bem'],['Joelho','dor ou lesão'],['Coluna ou lombar','dor ou lesão'],['Ombro','dor ou lesão'],['Outra','conto ao professor']]],
- ['Quantos dias por semana você quer treinar?','dias',[['2 dias','corpo inteiro nos dois dias'],['3 dias','divisão ABC'],['4 dias','divisão ABCD'],['5 dias','divisão ABCDE'],['6 dias','segunda a sábado · ABC duas vezes']]]
+ {sec:'Seu objetivo', q:'Qual é o seu principal objetivo?', k:'obj', o:[['Ganhar massa','hipertrofia'],['Emagrecer','queimar gordura'],['Definir','perder gordura e manter músculo'],['Força','levantar mais peso'],['Saúde e disposição','treinar com constância']]},
+ {sec:'Seu objetivo', q:'O que fez você começar a treinar?', k:'motivo', o:[['Saúde','cuidar do corpo'],['Recomendação médica','indicação de um médico'],['Autoestima','me sentir melhor'],['Estética','mudar o corpo'],['Esporte','melhorar o desempenho'],['Aliviar o estresse','cabeça mais leve']]},
+ {sec:'Seu objetivo', q:'Há quanto tempo você treina?', k:'exp', o:[['Nunca treinei','vou começar agora'],['Até 3 meses','ainda me adaptando'],['De 3 meses a 1 ano','já conheço o básico'],['De 1 a 2 anos','treino com frequência'],['Mais de 2 anos','experiente']]},
+ {sec:'Seu objetivo', q:'Já treinou com acompanhamento de um professor?', k:'acomp', o:[['Sim, com personal','acompanhamento individual'],['Sim, na academia','professor do salão'],['Não, sempre sozinho','aprendi por conta']]},
+ {sec:'Sua rotina', q:'Quantos dias por semana você quer treinar?', k:'dias', o:[['2 dias','corpo inteiro nos dois dias'],['3 dias','divisão ABC'],['4 dias','divisão ABCD'],['5 dias','divisão ABCDE'],['6 dias','segunda a sábado']]},
+ {sec:'Sua rotina', q:'Quanto tempo você tem por treino?', k:'tempo', o:[['30 minutos','treino rápido'],['45 minutos','o mais comum'],['1 hora','treino completo'],['Mais de 1 hora','sem pressa']]},
+ {sec:'Sua rotina', q:'Em que horário você costuma treinar?', k:'hora', o:[['Manhã','6h às 12h'],['Tarde','12h às 18h'],['Noite','18h às 22h'],['Varia','depende do dia']]},
+ {sec:'Sua rotina', q:'Como é o seu dia fora da academia?', k:'ativ', o:[['Fico muito sentado','escritório, carro, estudo'],['Me movimento um pouco','ando, fico em pé às vezes'],['Trabalho pesado','esforço físico no dia a dia']]},
+ {sec:'Sua rotina', q:'Quantas horas você dorme por noite?', k:'sono', o:[['Menos de 6 horas','durmo pouco'],['De 6 a 8 horas','o recomendado'],['Mais de 8 horas','durmo bastante']]},
+ {sec:'Sua saúde', q:'Sente dor ou tem lesão em alguma região?', sub:'Pode marcar mais de uma.', k:'dor', multi:true, o:[['Nenhuma',''],['Joelho',''],['Coluna ou lombar',''],['Ombro',''],['Quadril',''],['Punho ou cotovelo',''],['Tornozelo','']]},
+ {sec:'Sua saúde', q:'Fez alguma cirurgia nos últimos 12 meses?', k:'cirurgia', o:[['Não',''],['Sim','o professor vai conversar com você']]},
+ {sec:'Sua saúde', q:'Algum médico já disse que você tem problema no coração ou pressão alta?', k:'coracao', o:[['Não',''],['Sim','']]},
+ {sec:'Sua saúde', q:'Sente dor no peito, tontura ou falta de ar quando faz esforço?', k:'sintomas', o:[['Não',''],['Sim','']]},
+ {sec:'Sua saúde', q:'Usa algum medicamento de uso contínuo?', k:'remedio', o:[['Não',''],['Sim','']]}
 ];
-let obStep = 0, onboarded = false; const obAns = {obj:'Ganhar massa',exp:'De 1 a 2 anos',tempo:'1 hora',hora:'Noite',dor:'Não',dias:'5 dias'};
+const SECS = ['Seu objetivo','Sua rotina','Sua saúde'];
+let obStep = 0, onboarded = false;
+const obAns = {obj:'Ganhar massa',motivo:'Autoestima',exp:'De 1 a 2 anos',acomp:'Sim, na academia',dias:'5 dias',tempo:'1 hora',hora:'Noite',ativ:'Fico muito sentado',sono:'De 6 a 8 horas',dor:['Nenhuma'],cirurgia:'Não',coracao:'Não',sintomas:'Não',remedio:'Não'};
+let multiSel = [];
+const needMed = a => a.coracao==='Sim' || a.sintomas==='Sim' || a.cirurgia==='Sim';
+const dores = a => (Array.isArray(a.dor)?a.dor:[a.dor]).filter(x=>x && x!=='Nenhuma' && x!=='Não');
 function renderOb(){
   const box = $('obBox');
-  if (obStep < OBQ.length){ const [q,k,opts]=OBQ[obStep];
-    box.innerHTML = `<div class="obp">${OBQ.map((_,i)=>`<i class="${i<=obStep?'on':''}"></i>`).join('')}</div><div class="mut sm">Pergunta ${obStep+1} de ${OBQ.length}</div><div class="obq">${q}</div><div class="mut sm">Os professores da Style Fitness criaram um treino para cada perfil.</div><div class="obo stg">${opts.map(o=>`<button data-ob="${k}|${o[0]}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>`;
+  if (obStep < OBQ.length){ const Q=OBQ[obStep], si=SECS.indexOf(Q.sec);
+    const inSec = OBQ.filter(x=>x.sec===Q.sec), pos = inSec.indexOf(Q)+1;
+    box.innerHTML = `<div class="obp">${SECS.map((s,i)=>`<i class="${i<si?'on':''}" style="${i===si?`background:linear-gradient(90deg,var(--or) ${pos/inSec.length*100}%,var(--line) 0)`:''}"></i>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge">${Q.sec.toUpperCase()}</span><span class="mut xs">${obStep+1} de ${OBQ.length}</span></div>
+      <div class="obq" style="margin-top:12px">${Q.q}</div><div class="mut sm">${Q.sub || (Q.sec==='Sua saúde' ? 'Suas respostas ficam só com os professores da academia.' : 'Os professores usam isso para orientar seu treino.')}</div>
+      <div class="obo stg">${Q.o.map(o=>`<button data-ob="${Q.k}|${o[0]}" class="${Q.multi && multiSel.includes(o[0])?'on':''}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>
+      ${Q.multi?`<button class="btn or full" id="obNext" style="margin-top:16px">Continuar</button>`:''}
+      ${obStep>0?`<button class="btn full" id="obBack" style="margin-top:8px;color:var(--mut)">Voltar</button>`:''}`;
   } else {
-    box.innerHTML = `<div class="ready"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div><p class="mut" style="max-width:300px;margin:8px auto 0">Objetivo: ${obAns.obj}<br>Experiência: ${obAns.exp}<br>${obAns.dias} por semana · ${obAns.tempo} por treino<br><br>Treino montado pelos professores da Style Fitness, com vídeo em cada exercício.</p></div><label style="display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px;margin-top:22px;font-size:13.5px;color:#D4D4D8;line-height:1.45"><input type="checkbox" id="consent" style="width:22px;height:22px;accent-color:#EB8734;flex:none;margin-top:1px">Autorizo os professores da Style Fitness a ver minhas respostas, inclusive sobre dores e lesões, para me orientar no treino.</label><button class="btn or full" id="obDone" style="margin-top:14px">Ver meu treino</button>`;
+    const d = dores(obAns), med = needMed(obAns);
+    box.innerHTML = `<div class="ready" style="margin-top:20px"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div></div>
+      <div class="fq"><div><span>Objetivo</span><b>${obAns.obj}</b></div><div><span>Experiência</span><b>${obAns.exp}</b></div><div><span>Frequência</span><b>${obAns.dias} · ${obAns.tempo}</b></div><div><span>Horário</span><b>${obAns.hora}</b></div></div>
+      ${d.length?`<div class="alert" style="background:#3A2412;border-color:#5A3618;color:#FED7AA"><span>Seu treino vai evitar sobrecarga em: <b>${d.join(', ').toLowerCase()}</b>. Avise o professor no salão.</span></div>`:''}
+      ${med?`<div class="alert"><span><b>Recomendamos uma liberação médica antes de começar.</b> Pelas suas respostas sobre saúde, é importante conversar com um médico. O professor também vai te orientar.</span></div>`:''}
+      <label style="display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px;margin-top:14px;font-size:13.5px;color:#D4D4D8;line-height:1.45"><input type="checkbox" id="consent" style="width:22px;height:22px;accent-color:#EB8734;flex:none;margin-top:1px">Autorizo os professores da Style Fitness a ver minhas respostas, inclusive sobre saúde, dores e lesões, para me orientar no treino.</label>
+      <button class="btn or full" id="obDone" style="margin-top:14px">Ver meu treino</button>`;
   }
 }
 let POSTS = [
@@ -561,16 +607,38 @@ const STORIES = [
  {id:'m',who:'Matheus Oliveira',av:null,ini:'MO',role:'Aluno',items:[
    {img:'post_m',time:'10h05',tag:'TREINO A',text:'Rumo ao bi do desafio.'}]}
 ];
-const FICHAS = () => [
- {n:'Lucas', ini:'L', a: obAns, last:'hoje', freq:'14 treinos no mês'},
- {n:'Rafaela Nunes', ini:'RN', a:{obj:'Emagrecer',exp:'Até 3 meses',tempo:'45 minutos',hora:'Manhã',dor:'Joelho',dias:'3 dias'}, last:'há 12 dias', freq:'3 treinos no mês'},
- {n:'Thiago Moreira', ini:'TM', a:{obj:'Força',exp:'Mais de 2 anos',tempo:'Mais de 1 hora',hora:'Noite',dor:'Ombro',dias:'6 dias'}, last:'há 10 dias', freq:'5 treinos no mês'}
+const BASE = {motivo:'Saúde',acomp:'Não, sempre sozinho',ativ:'Me movimento um pouco',sono:'De 6 a 8 horas',dor:['Nenhuma'],cirurgia:'Não',coracao:'Não',sintomas:'Não',remedio:'Não'};
+const ALUNOS = [
+ {n:'Rafaela Nunes',ini:'RN',hoje:true,first:true,last:'agora',freq:3,rec:'Leg press 80 kg',a:{...BASE,obj:'Emagrecer',motivo:'Autoestima',exp:'Nunca treinei',dias:'3 dias',tempo:'45 minutos',hora:'Noite',ativ:'Fico muito sentado',dor:['Joelho']}},
+ {n:'Carlos Henrique',ini:'CH',hoje:true,last:'agora',freq:9,rec:'Supino 60 kg',a:{...BASE,obj:'Saúde e disposição',motivo:'Recomendação médica',exp:'Até 3 meses',dias:'4 dias',tempo:'1 hora',hora:'Noite',coracao:'Sim',remedio:'Sim',dor:['Coluna ou lombar']}},
+ {n:'Júlia Torres',ini:'JT',hoje:true,last:'agora',freq:11,rec:'Elevação pélvica 70 kg',a:{...BASE,obj:'Definir',motivo:'Estética',exp:'De 1 a 2 anos',acomp:'Sim, na academia',dias:'5 dias',tempo:'1 hora',hora:'Noite'}},
+ {n:'Thiago Moreira',ini:'TM',hoje:true,last:'agora',freq:5,rec:'Agachamento 120 kg',a:{...BASE,obj:'Força',motivo:'Esporte',exp:'Mais de 2 anos',acomp:'Sim, com personal',dias:'6 dias',tempo:'Mais de 1 hora',hora:'Noite',dor:['Ombro']}},
+ {n:'Lucas',ini:'L',me:true,hoje:false,last:'ontem',freq:14,rec:'Supino 50 kg'},
+ {n:'Ana Paula',ini:'AP',hoje:false,last:'hoje cedo',freq:19,rec:'Leg press 160 kg',a:{...BASE,obj:'Ganhar massa',motivo:'Autoestima',exp:'De 1 a 2 anos',dias:'6 dias',tempo:'1 hora',hora:'Manhã'}},
+ {n:'Eduardo Pires',ini:'EP',hoje:false,last:'há 8 dias',freq:4,rec:'Puxada 50 kg',a:{...BASE,obj:'Emagrecer',motivo:'Aliviar o estresse',exp:'De 3 meses a 1 ano',dias:'3 dias',tempo:'45 minutos',hora:'Tarde',ativ:'Fico muito sentado',sono:'Menos de 6 horas',cirurgia:'Sim',dor:['Punho ou cotovelo']}},
+ {n:'Marcos Vieira',ini:'MV',hoje:false,last:'ontem',freq:10,rec:'Rosca direta 30 kg',a:{...BASE,obj:'Ganhar massa',motivo:'Estética',exp:'De 3 meses a 1 ano',dias:'5 dias',tempo:'1 hora',hora:'Varia',ativ:'Trabalho pesado'}}
 ];
-function openFicha(i){ const f=FICHAS()[i], a=f.a;
-  $('fichaBox').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><span class="ini" style="width:52px;height:52px;border-radius:50%;background:var(--brown);color:var(--or);display:grid;place-items:center;font-weight:800;font-size:18px">${f.ini}</span><div><h2>${f.n}</h2><span class="mut sm">Último treino: ${f.last} · ${f.freq}</span></div></div>`
-   + (a.dor && a.dor!=='Não' ? `<div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Atenção: ${a.dor.toLowerCase()}.</b> Cuidado na escolha de exercícios e cargas.</span></div>` : '')
-   + `<div class="fq"><div><span>Objetivo</span><b>${a.obj}</b></div><div><span>Experiência</span><b>${a.exp}</b></div><div><span>Dias por semana</span><b>${a.dias}</b></div><div><span>Tempo por treino</span><b>${a.tempo}</b></div><div><span>Horário</span><b>${a.hora}</b></div><div><span>Dor ou lesão</span><b>${a.dor}</b></div></div>`;
+const aluno = i => { const x = ALUNOS[i]; return x.me ? {...x, a: obAns} : x; };
+const tagsOf = x => { const t=[]; if(x.first) t.push(['1º treino','or']); if(['Nunca treinei','Até 3 meses'].includes(x.a.exp)) t.push(['Iniciante','or']); if(needMed(x.a)) t.push(['Atenção médica','red']); dores(x.a).forEach(d=>t.push(['Dor: '+d.toLowerCase(),'red'])); return t; };
+let profF = 'Todos', profQ = '';
+function openFicha(i){ const f=aluno(i), a=f.a, d=dores(a);
+  $('fichaBox').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><span style="width:56px;height:56px;border-radius:50%;background:var(--brown);color:var(--or);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none">${f.ini}</span><div><h2>${f.n}</h2><span class="mut sm">Último treino: ${f.last} · ${f.freq} treinos no mês</span></div></div>`
+   + (needMed(a) ? `<div class="alert"><span><b>Atenção médica.</b> ${[a.coracao==='Sim'?'coração ou pressão alta':'' ,a.sintomas==='Sim'?'dor no peito, tontura ou falta de ar no esforço':'',a.cirurgia==='Sim'?'cirurgia nos últimos 12 meses':''].filter(Boolean).join('; ')}. Pedir liberação médica e começar com intensidade leve.</span></div>` : '')
+   + (d.length ? `<div class="alert" style="background:#3A2412;border-color:#5A3618;color:#FED7AA"><span><b>Dor ou lesão: ${d.join(', ').toLowerCase()}.</b> Cuidado na escolha de exercícios e cargas.</span></div>` : '')
+   + `<h4 class="fh">OBJETIVO</h4><div class="fq" style="margin-top:6px"><div><span>Objetivo</span><b>${a.obj}</b></div><div><span>Por que começou</span><b>${a.motivo}</b></div><div><span>Experiência</span><b>${a.exp}</b></div><div><span>Já teve professor</span><b>${a.acomp}</b></div></div>`
+   + `<h4 class="fh">ROTINA</h4><div class="fq" style="margin-top:6px"><div><span>Dias por semana</span><b>${a.dias}</b></div><div><span>Tempo por treino</span><b>${a.tempo}</b></div><div><span>Horário</span><b>${a.hora}</b></div><div><span>Dia a dia</span><b>${a.ativ}</b></div><div><span>Sono</span><b>${a.sono}</b></div><div><span>Remédio contínuo</span><b>${a.remedio}</b></div></div>`
+   + `<h4 class="fh">EVOLUÇÃO</h4><div class="fq" style="margin-top:6px"><div><span>Treinos no mês</span><b>${f.freq}</b></div><div><span>Recorde recente</span><b>${f.rec}</b></div></div>`;
   $('mFicha').classList.add('on'); }
+function renderProf(){
+  const now = ALUNOS.map((x,i)=>[aluno(i),i]).filter(([x])=>x.hoje);
+  const row = ([x,i]) => `<button class="row" data-ficha="${i}"><span style="width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;flex:none">${x.ini}</span><span class="gr"><b>${x.n}</b><span>${x.a.obj} · ${x.a.dias} · ${x.last}</span><span class="ptags">${tagsOf(x).map(t=>`<em class="pt ${t[1]}">${t[0]}</em>`).join('')}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  $('profNow').innerHTML = now.map(row).join('');
+  const F = {'Todos':()=>true,'Iniciantes':x=>['Nunca treinei','Até 3 meses'].includes(x.a.exp),'Com dor ou lesão':x=>dores(x.a).length>0,'Atenção médica':x=>needMed(x.a),'Manhã':x=>x.a.hora==='Manhã','Noite':x=>x.a.hora==='Noite'};
+  $('profChips').innerHTML = Object.keys(F).map(k=>`<button class="chip${k===profF?' on':''}" data-pf="${k}">${k}</button>`).join('');
+  const list = ALUNOS.map((x,i)=>[aluno(i),i]).filter(([x])=>F[profF](x) && x.n.toLowerCase().includes(profQ));
+  $('profAll').innerHTML = list.length ? list.map(row).join('') : '<div class="empty">Nenhum aluno encontrado.</div>';
+  $('profCount').textContent = `${ALUNOS.length} alunos de exemplo`;
+}
 const seen = new Set(); let svS=0, svI=0, svT=null;
 function openStory(si){ svS=si; svI=0; $('sv').classList.add('on'); showStory(); }
 function closeStory(){ clearTimeout(svT); $('sv').classList.remove('on'); render(); }
@@ -588,11 +656,11 @@ function go(v, push=true, fromPop=false){
   const n = now(); if (n === v && v !== 'ex' && v !== 'treino') { window.scrollTo({top:0,behavior:'smooth'}); return; }
   if (push && n !== v && n !== 'splash') stack.push(n);
   if (!fromPop && n !== v){ const st={v,cur,curTr}; try{ n==='splash' ? history.replaceState(st,'','#'+v) : history.pushState(st,'','#'+v); }catch(e){} }
-  if (TABS.includes(v) || v === 'painel') stack = [];
+  if (TABS.includes(v) || v === 'painel' || v === 'prof') stack = [];
   const dir = (DEPTH[v]||1) > (DEPTH[n]||0) ? 'fwd' : (DEPTH[v]||1) < (DEPTH[n]||0) ? 'back' : (fromPop ? 'back' : 'tab');
   const swap = () => {
     document.querySelectorAll('.view').forEach(s => { s.classList.remove('fwd','back'); s.classList.toggle('on', s.id === 'v-'+v); });
-    $('nav').style.display = (v === 'splash' || v === 'ex' || v === 'painel' || v === 'boas') ? 'none' : '';
+    $('nav').style.display = (v === 'splash' || v === 'ex' || v === 'painel' || v === 'boas' || v === 'prof') ? 'none' : '';
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v || ((v==='treino'||v==='biblioteca') && b.dataset.go==='treinos')));
     stopVid(); if (v !== 'ex') stopTimer(); render(); window.scrollTo(0,0);
   };
@@ -652,7 +720,8 @@ function render(){
   $('topList').innerHTML = RANK.slice(0,3).map((r,k)=>`<div class="rk"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
   $('fichaLine').textContent = onboarded ? `Seu treino: ${obAns.obj} · ${obAns.exp} · ${obAns.dias}` : 'Seu treino: Ganhar massa · Intermediário · 5 dias';
   $('stories').innerHTML = `<div class="sto"><button class="ring add" id="addStory" aria-label="Postar story"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EB8734" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>Seu story</div>` + STORIES.map((st,i)=>`<div class="sto${seen.has(st.id)?' seen':''}"><button class="ring" data-story="${i}" aria-label="Ver stories de ${st.who}">${st.av?`<img src="${IM[st.av]}" alt="">`:`<span>${st.ini}</span>`}</button>${st.who.replace('Prof. ','').split(' ')[0]}<small>${st.role}</small></div>`).join('');
-  $('fichas').innerHTML = FICHAS().map((f,i)=>`<button class="row" data-ficha="${i}"><span class="ini" style="width:42px;height:42px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;flex:none">${f.ini}</span><span class="gr"><b>${f.n}</b><span>${f.a.obj} · ${f.a.dias} · ${f.a.dor==='Não'?'sem dores':'dor: '+f.a.dor.toLowerCase()}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+  $('fichas').innerHTML = ALUNOS.slice(0,4).map((x0,i)=>{const x=aluno(i);return `<button class="row" data-ficha="${i}"><span style="width:42px;height:42px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;flex:none">${x.ini}</span><span class="gr"><b>${x.n}</b><span>${x.a.obj} · ${x.a.dias} · ${dores(x.a).length?'dor: '+dores(x.a).join(', ').toLowerCase():'sem dores'}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`}).join('');
+  renderProf();
   $('feed').innerHTML = POSTS.map(p=>`<article class="post${p.off?' off':''}"><div class="ph"><span class="ini">${p.ini==='mark'?`<img src="${IM.mark}" alt="">`:p.ini}</span><span class="who"><b>${p.who}</b><span>${p.time}</span></span><span class="badge${p.off?' gold':''}">${p.badge}</span><button class="more" data-more aria-label="Opções do post"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>${p.img?`<img class="pimg" src="${IM[p.img]}" alt="Foto do post de ${p.who}">`:''}<div class="ptext">${p.text}</div><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="pact">${[['f','🔥'],['m','💪'],['c','👏']].map(([k,e])=>{const on=(myRx[p.id]||'')===k;return `<button class="rx${on?' on':''}" data-rx="${p.id}|${k}" aria-label="Reagir">${e} ${p.rx[k]+(on?1:0)}</button>`}).join('')}<button class="share" data-share="${p.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Stories</button></div></article>`).join('');
   $('evChips').innerHTML = EV.map((x,i)=>`<button class="chip${i===evSel?' on':''}" data-ev="${i}">${x[0]}</button>`).join('');
   const v = EV[evSel][1], f = v[0], l = v[v.length-1];
@@ -670,6 +739,7 @@ const ro = new ResizeObserver(draw); ro.observe(svg);
 function stopVid(){ clearInterval(vt); const b=$('vbar'); if(b) b.style.width='0'; }
 $('exDone').addEventListener('click', () => { const i = TR[curTr].ex.indexOf(byName(cur)); if (i>=0) done[curTr].add(i); toast('Exercício concluído'); back(); });
 $('finish').addEventListener('click', () => { TR[curTr].ex.forEach((_,i)=>done[curTr].add(i)); toast('Treino finalizado. Bom trabalho!'); render(); });
+$('pq').addEventListener('input', ev => { profQ = ev.target.value.trim().toLowerCase(); renderProf(); });
 $('q').addEventListener('input', ev => { q = ev.target.value.trim().toLowerCase(); render(); $('q').focus(); });
 document.addEventListener('click', ev => {
   if (ev.target.classList && ev.target.classList.contains('modal')){ ev.target.classList.remove('on'); return; }
@@ -681,8 +751,15 @@ document.addEventListener('click', ev => {
     if (arr.length === total && ti >= 0){ done[curTr].add(ti); toast('Todas as séries feitas. Exercício concluído!'); stopTimer(); render(); return; }
     render(); startTimer(restSec(e[6])); return; }
   if (d.wa){ sentWA.add(d.wa); toast('Mensagem aberta no WhatsApp (na demo, só simulado)'); render(); return; }
-  if (b.id === 'enterAluno'){ if (onboarded) go('home'); else { obStep=0; renderOb(); go('boas'); } return; }
-  if (d.ob){ const [k,v]=d.ob.split('|'); obAns[k]=v; b.classList.add('on'); setTimeout(()=>{ obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); },180); return; }
+  if (b.id === 'enterAluno'){ if (onboarded) go('home'); else { obStep=0; multiSel=[]; renderOb(); go('boas'); } return; }
+  if (d.ob){ const [k,v]=d.ob.split('|'); const Q=OBQ[obStep];
+    if (Q.multi){ if(v==='Nenhuma') multiSel=['Nenhuma']; else { multiSel=multiSel.filter(x=>x!=='Nenhuma'); multiSel.includes(v)?multiSel.splice(multiSel.indexOf(v),1):multiSel.push(v); } renderOb(); return; }
+    obAns[k]=v; b.classList.add('on'); setTimeout(()=>{ obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); },170); return; }
+  if (b.id === 'obNext'){ obAns.dor = multiSel.length ? multiSel.slice() : ['Nenhuma']; obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); return; }
+  if (b.id === 'obBack'){ obStep=Math.max(0,obStep-1); renderOb(); return; }
+  if (d.pf){ profF=d.pf; renderProf(); return; }
+  if (b.id === 'profDica'){ STORIES[0].items.unshift({img:'agacha',time:'agora',tag:'DICA DO DIA',text:'Bom dia, pessoal! Hoje é dia de perna: aqueçam bem o joelho antes do agachamento.'}); seen.delete('g'); toast('Dica do dia publicada nos stories'); return; }
+  if (b.id === 'enterProf'){ go('prof'); return; }
   if (d.story !== undefined){ openStory(+d.story); return; }
   if (b.id === 'addStory'){ toast('Aqui o aluno grava ou escolhe um vídeo de até 30 s'); return; }
   if (b.id === 'obDone'){ if(!$('consent').checked){ toast('Marque a autorização para continuar'); return; } go('home'); return; }
