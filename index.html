@@ -237,6 +237,9 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .share{margin-left:auto;min-height:38px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--or);display:inline-flex;align-items:center;gap:6px}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .modal.on{display:flex;animation:fadeIn .2s ease}
+.fimIco{width:76px;height:76px;margin:8px auto 10px;border-radius:50%;background:var(--or,#EB8734);display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.fimSt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 14px}.fimSt div{background:#1C1C21;border-radius:16px;padding:12px 6px;text-align:center}.fimSt b{display:block;font-size:22px}.fimSt span{font-size:11px;color:var(--mut)}
 .sheet2{width:100%;max-width:480px;background:#141417;border-radius:26px 26px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow:auto;animation:slideUp .3s cubic-bezier(.22,.8,.2,1)}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
 .grab{width:42px;height:5px;border-radius:3px;background:#3F3F46;margin:0 auto 14px}
@@ -514,6 +517,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <button data-go="evolucao"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 6-8"/></svg></i>Evolução</button>
 </div></nav>
 <div class="sv" id="sv" role="dialog" aria-label="Stories"><div class="bgi" id="svBg"></div><div class="bars2" id="svBars"></div><div class="svh"><span id="svAv"></span><div><b id="svWho"></b><em id="svTime"></em></div><button class="svx" id="svClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button class="tapL" id="svPrev" aria-label="Story anterior"></button><button class="tapR" id="svNext" aria-label="Próximo story"></button><div class="svt"><span id="svTag"></span><p id="svText"></p></div></div>
+<div class="modal" id="mFim" role="dialog" aria-label="Treino finalizado"><div class="sheet2" style="text-align:center"><div class="grab"></div><div class="fimIco"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="fimT">Treino finalizado!</h2><div class="mut sm" id="fimS" style="margin-top:4px"></div><div class="fimSt" id="fimSt"></div><button class="btn or full" id="fimHome">Voltar ao início</button><button class="btn full" id="fimPost" style="margin-top:8px">Postar no Mural</button></div></div>
 <div class="modal" id="mFicha" role="dialog" aria-label="Ficha do aluno"><div class="sheet2"><div class="grab"></div><div id="fichaBox"></div><button class="btn full" data-close style="margin-top:10px;color:var(--mut)">Fechar</button></div></div>
 <div class="modal" id="mRules" role="dialog" aria-label="Regras do Mural"><div class="sheet2"><div class="grab"></div><h2>Regras do Mural</h2><div class="mut sm" style="margin-top:4px">O Mural é da Style Fitness. Leia antes de postar pela primeira vez.</div>
   <ul class="rules">
@@ -818,7 +822,7 @@ function go(v, push=true, fromPop=false){
 const back = () => { if (stack.length) history.back(); else go('home', false); };
 window.addEventListener('popstate', ev => { const st = ev.state; if (!st || !st.v){ go('home', false, true); return; } if (st.cur) cur = st.cur; if (st.curTr) curTr = st.curTr; stack.pop(); go(st.v, false, true); });
 function render(){
-  { const k0 = WEEK[0][1] || Object.keys(TR)[0], t0 = TR[k0]; $('homeHero').dataset.tr = k0; $('homeHero').style.backgroundImage = t0.c ? `url(${IM[t0.c]})` : 'linear-gradient(135deg,#3A2412,#151518)'; $('heroTag').textContent = `HOJE · TREINO ${k0}`; $('heroTitle').textContent = t0.n; $('heroMeta').innerHTML = `<span>${t0.ex.length} exercícios</span><span>${PLAN.name}</span>`; }
+  { const k0 = WEEK[0][1] || Object.keys(TR)[0], t0 = TR[k0]; $('homeHero').dataset.tr = k0; $('homeHero').style.backgroundImage = t0.c ? `url(${IM[t0.c]})` : 'linear-gradient(135deg,#3A2412,#151518)'; const feito = t0.ex.every((_,i)=>(done[k0]||new Set()).has(i)); $('heroTag').textContent = `HOJE · ${k0==='Z'?'CARDIO':'TREINO '+k0}${feito?' · FEITO ✓':''}`; $('heroTitle').textContent = t0.n; $('heroMeta').innerHTML = `<span>${t0.ex.length} exercícios</span><span>${PLAN.name}</span>`; }
   $('week').innerHTML = WEEK.map(([d,k],i) => `<button class="wd${i===0?' on':''}${k?'':' off'}" ${k?`data-tr="${k}"`:'data-go="treinos"'} aria-label="${d}: ${k==='Z'?'cardio':k?'Treino '+k:'descanso'}"><small>${d}</small><b>${k?LB(k):'–'}</b></button>`).join('');
   $('trCards').innerHTML = WEEK.map(([d,k],i) => { if(!k) return `<div class="rest"><span class="lt dim">–</span><div class="gr"><b>${DAYF[d]} · descanso</b><span>${d==='Sáb'||d==='Dom'?'Recuperação':'Descanso entre os treinos'}</span></div></div>`; const t=TR[k]; return `<button class="tc" data-tr="${k}" style="${bg(t.c)}">${i===0?'<span class="tag hoje">HOJE</span>':''}<span class="in"><span class="lt">${LB(k)}</span><span><b>${t.n}</b><span>${DAYF[d]} · ${t.ex.length} exercícios</span></span></span></button>`; }).join('');
   $('planInfo').innerHTML = `<b>${PLAN.name}</b>. ${PLAN.note} Treino criado pelos professores da Style Fitness para: ${obAns.obj.toLowerCase()}, ${obAns.dias} por semana.`;
@@ -891,18 +895,28 @@ function draw(){ const W=svg.clientWidth, H=svg.clientHeight; if(!W) return; con
    + p.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="3" fill="#0A0A0B" stroke="#EB8734" stroke-width="2"/>`).join('') + `<circle cx="${L[0]}" cy="${L[1]}" r="6" fill="#EB8734"/>`; }
 const ro = new ResizeObserver(draw); ro.observe(svg);
 function stopVid(){ clearInterval(vt); const b=$('vbar'); if(b) b.style.width='0'; }
-$('exDone').addEventListener('click', () => { const i = TR[curTr].ex.indexOf(byName(cur)); if (i>=0) done[curTr].add(i); toast('Exercício concluído'); back(); });
-$('finish').addEventListener('click', () => { TR[curTr].ex.forEach((_,i)=>done[curTr].add(i)); toast('Treino finalizado. Bom trabalho!'); render(); });
+const allDone = () => TR[curTr].ex.every((_,i)=>done[curTr].has(i));
+function showFim(){ stopTimer(); const t=TR[curTr], n=t.ex.length, series=t.ex.reduce((a,e)=>a+(P(e).n||1),0);
+  $('fimT').textContent = curTr==='Z' ? 'Cardio feito!' : `Treino ${curTr} finalizado!`;
+  $('fimS').textContent = `${t.n} · bom trabalho! Descanse e se hidrate.`;
+  $('fimSt').innerHTML = `<div><b>${n}</b><span>exercícios</span></div><div><b>${series}</b><span>séries</span></div><div><b>+1</b><span>ponto no desafio</span></div>`;
+  $('fimPost').style.display = isMinor() ? 'none' : '';
+  $('mFim').classList.add('on'); }
+const leaveFim = () => { $('mFim').classList.remove('on'); go('home'); };
+// Depois de concluir algo, o app leva o aluno para a próxima tela
+function exFinished(){ setTimeout(() => { back(); if (allDone()) setTimeout(showFim, 450); }, 650); }
+$('exDone').addEventListener('click', () => { const i = TR[curTr].ex.indexOf(byName(cur)); if (i>=0) done[curTr].add(i); stopTimer(); toast('Exercício concluído'); exFinished(); });
+$('finish').addEventListener('click', () => { TR[curTr].ex.forEach((_,i)=>done[curTr].add(i)); render(); showFim(); });
 $('pq').addEventListener('input', ev => { profQ = ev.target.value.trim().toLowerCase(); renderProf(); });
 $('q').addEventListener('input', ev => { q = ev.target.value.trim().toLowerCase(); render(); $('q').focus(); });
 document.addEventListener('click', ev => {
-  if (ev.target.classList && ev.target.classList.contains('modal')){ ev.target.classList.remove('on'); return; }
+  if (ev.target.classList && ev.target.classList.contains('modal')){ if (ev.target.id==='mFim'){ leaveFim(); return; } ev.target.classList.remove('on'); return; }
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   try{ navigator.vibrate && navigator.vibrate(6); }catch(e){}
   if (b.id === 'play'){ let w=0; clearInterval(vt); $('vcapL').textContent='Reproduzindo… aqui entra o vídeo real'; vt=setInterval(()=>{w+=2; $('vbar').style.width=w+'%'; if(w>=100){clearInterval(vt); $('vcapL').textContent='Vídeo concluído';}},110); return; }
   if (d.set !== undefined){ const arr = setsDone[cur] = setsDone[cur] || []; const i=+d.set; const k=arr.indexOf(i); if(k>=0){arr.splice(k,1); render(); return;} arr.push(i);
     const e = byName(cur), total = P(e).n, ti = TR[curTr].ex.indexOf(e);
-    if (arr.length === total && ti >= 0){ done[curTr].add(ti); toast('Todas as séries feitas. Exercício concluído!'); stopTimer(); render(); return; }
+    if (arr.length === total && ti >= 0){ done[curTr].add(ti); toast('Todas as séries feitas. Exercício concluído!'); stopTimer(); render(); exFinished(); return; }
     render(); if (P(e).rest!=='—') startTimer(restSec(P(e).rest)); return; }
   if (d.wa){ sentWA.add(d.wa); toast('Mensagem aberta no WhatsApp (na demo, só simulado)'); render(); return; }
   if (b.id === 'enterAluno'){ if (onboarded) go('home'); else { obStep=0; multiSel=[]; renderOb(); go('boas'); } return; }
@@ -924,6 +938,8 @@ document.addEventListener('click', ev => {
   if (d.share){ shareId=d.share; const p=POSTS.find(x=>x.id===d.share); $('story').style.backgroundImage = p.img?`url(${IM[p.img]})`:'linear-gradient(135deg,#3A2412,#0A0A0B)'; $('stTitle').textContent=p.st; $('stTag').textContent=p.stt; $('mShare').classList.add('on'); return; }
   if (d.close !== undefined){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); return; }
   if (b.id === 'doShare'){ $('mShare').classList.remove('on'); toast('Abrindo o Instagram com a moldura (simulado na demo)'); return; }
+  if (b.id === 'fimHome'){ leaveFim(); return; }
+  if (b.id === 'fimPost'){ $('mFim').classList.remove('on'); go('mural'); setTimeout(()=>$('newPost').click(), 450); return; }
   if (b.id === 'newPost'){ if(isMinor()) return; if(!checked){ toast('Faça check-in na academia para postar'); $('mQR').classList.add('on'); return; } if(postedToday){ toast('Você já postou hoje. Volte amanhã!'); return; } if(!rulesOk){ $('mRules').classList.add('on'); return; } postKind='treino'; postPhoto=false; renderComposer(); $('capIn').value=`${KINDS.treino.ab}! Bora.`; $('blurTgl').classList.toggle('on',blurOn); $('mPost').classList.add('on'); return; }
   if (b.id === 'acceptRules'){ rulesOk=true; $('mRules').classList.remove('on'); postKind='treino'; postPhoto=false; renderComposer(); $('capIn').value=`${KINDS.treino.ab}! Bora.`; $('blurTgl').classList.toggle('on',blurOn); $('mPost').classList.add('on'); return; }
   if (b.id === 'openQR'){ $('mQR').classList.add('on'); return; }
@@ -933,7 +949,7 @@ document.addEventListener('click', ev => {
   if (b.id === 'addPhoto'){ postPhoto=!postPhoto; if(postPhoto) toast('No app, abre a câmera ou a galeria'); renderComposer(); return; }
   if (b.id === 'publish'){ const K=KINDS[postKind]; const txt=($('capIn').value.trim()||'Treino feito!').replace(/[<>&]/g,''); if(postKind==='livre' && !postPhoto && !$('capIn').value.trim()){ toast('Escreva uma legenda ou adicione uma foto'); return; }
     POSTS.unshift({id:'n'+Date.now(),who:'Lucas (você)',ini:'L',time:'agora',img:null,ph:postPhoto,badge:K.badge,att:K.ab?{ai:K.ai,ab:K.ab,as:K.as}:null,text:txt,tags:blurOn?['Fundo desfocado']:[],rx:{f:0,m:0,c:0},st:K.ab||'Treino feito',stt:K.badge});
-    postedToday=true; $('mPost').classList.remove('on'); toast('Post publicado no Mural'); render(); return; }
+    postedToday=true; $('mPost').classList.remove('on'); toast('Post publicado no Mural'); if (now()!=='mural') go('mural'); else { render(); window.scrollTo({top:0,behavior:'smooth'}); } return; }
   if (d.more !== undefined){ toast('Denunciar ou ocultar: os professores moderam o Mural'); return; }
   if (b.id === 'applyUp'){ applied[cur] = true; toast('Carga atualizada no treino de hoje'); render(); return; }
   if (b.id === 'checkin'){ if(!checked) $('mQR').classList.add('on'); return; }
@@ -941,7 +957,7 @@ document.addEventListener('click', ev => {
   else if (d.back !== undefined) back();
   else if (d.tr){ curTr = d.tr; go('treino'); }
   else if (d.open){ cur = d.open; const tr = Object.keys(TR).find(k => TR[k].ex.includes(byName(cur))); if (now()!=='treino') curTr = tr; go('ex'); }
-  else if (d.chk){ const i=+d.chk, s=done[curTr]; s.has(i)?s.delete(i):s.add(i); render(); }
+  else if (d.chk){ const i=+d.chk, s=done[curTr], was=allDone(); s.has(i)?s.delete(i):s.add(i); render(); if (!was && allDone()) setTimeout(showFim, 300); }
   else if (d.lib){ libG = d.lib; render(); }
   else if (d.ev){ evSel = +d.ev; render(); }
 });
