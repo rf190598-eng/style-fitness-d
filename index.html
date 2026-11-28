@@ -19,7 +19,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,sy
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:left}
 :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 104px)}
-.view{display:none}.view.on{display:block;animation:in .25s ease}
+.view{display:none}.view.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}}
 h1,h2,h3,.os{font-family:Oswald,Impact,sans-serif;font-weight:600;margin:0;letter-spacing:.2px}
@@ -91,6 +91,7 @@ h1{font-size:32px;line-height:1.05}h2{font-size:21px}h3{font-size:18px}
 .cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,11,.45) 0%,rgba(10,10,11,.2) 35%,rgba(10,10,11,1) 100%)}
 .cover>*{position:relative}
 .bk{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:16px;width:44px;height:44px;border-radius:50%;background:rgba(10,10,11,.65);display:grid;place-items:center;z-index:2;backdrop-filter:blur(6px)}
+.vid>.bk,.cover>.bk{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:16px}
 .prog{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin:12px 0 18px}.prog div{height:100%;background:var(--or);border-radius:4px;transition:width .35s}
 /* exercise */
 .vid{margin:calc(-14px - env(safe-area-inset-top)) -18px 0;height:330px;position:relative;background:linear-gradient(145deg,#2a1b10,#121214) center 28%/cover;display:grid;place-items:center}
@@ -165,6 +166,51 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
 .up b{display:block;font-size:15px;margin-bottom:4px}.up p{margin:0;font-size:14px;color:#E4E4E7}
 .up .btn{margin-top:12px;min-height:46px;font-size:15px}
 .up.done{background:var(--card);border-color:var(--line)}
+/* movimento */
+@keyframes slideInR{from{transform:translateX(100%)}to{transform:none}}
+@keyframes slideOutL{from{transform:none}to{transform:translateX(-28%);opacity:.6}}
+@keyframes slideInL{from{transform:translateX(-28%);opacity:.6}to{transform:none}}
+@keyframes slideOutR{from{transform:none}to{transform:translateX(100%)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeOut{to{opacity:0}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.8,.2,1);animation-fill-mode:both}
+html[data-dir=fwd]::view-transition-old(root){animation-name:slideOutL}
+html[data-dir=fwd]::view-transition-new(root){animation-name:slideInR;box-shadow:-20px 0 40px rgba(0,0,0,.5)}
+html[data-dir=back]::view-transition-old(root){animation-name:slideOutR;z-index:2;box-shadow:-20px 0 40px rgba(0,0,0,.5)}
+html[data-dir=back]::view-transition-new(root){animation-name:slideInL}
+html[data-dir=tab]::view-transition-old(root){animation:fadeOut .16s ease both}
+html[data-dir=tab]::view-transition-new(root){animation:fadeIn .26s ease both}
+nav{view-transition-name:nav}.timer{view-transition-name:timer}.toast{view-transition-name:toast}
+.view.on.fwd{animation:slideInR .34s cubic-bezier(.22,.8,.2,1)}.view.on.back{animation:slideInL .34s cubic-bezier(.22,.8,.2,1)}
+.view.on .stg>*{animation:fadeIn .45s cubic-bezier(.22,.8,.2,1) both}
+.view.on .stg>*:nth-child(2){animation-delay:.04s}.view.on .stg>*:nth-child(3){animation-delay:.08s}.view.on .stg>*:nth-child(4){animation-delay:.12s}.view.on .stg>*:nth-child(5){animation-delay:.16s}.view.on .stg>*:nth-child(6){animation-delay:.2s}.view.on .stg>*:nth-child(7){animation-delay:.24s}.view.on .stg>*:nth-child(n+8){animation-delay:.28s}
+button{transition:transform .14s ease,filter .14s ease}
+button:active{transform:scale(.96);filter:brightness(1.12)}
+.hero:active,.tc:active,.chal:active,.row:active{transform:scale(.985)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.chk.on,.sck.on{animation:pop .32s ease}
+@keyframes glow{0%,100%{box-shadow:0 20px 60px rgba(235,135,52,.15)}50%{box-shadow:0 20px 80px rgba(235,135,52,.38)}}
+#v-splash.on img{animation:fadeIn .7s ease both,glow 3s ease-in-out .7s infinite}
+#v-splash.on p{animation:fadeIn .7s ease .2s both}#v-splash.on .sbtns{animation:fadeIn .7s ease .35s both}
+.sbtns{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}
+.cta.ghost{background:transparent;color:var(--ink);border:1.5px solid #3A3A42}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),.view.on,.view.on .stg>*,#v-splash.on img{animation:none!important}}
+/* painel do dono */
+.ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kp{background:var(--card);border-radius:18px;padding:14px}.kp span{font-size:12.5px;color:var(--mut);display:block}.kp b{display:block;font-family:Oswald,sans-serif;font-size:30px;font-weight:600;line-height:1.15}.kp small{font-size:12px;font-weight:600;color:var(--or)}
+.kp.big{grid-column:1/-1;background:linear-gradient(135deg,#3A2412,#1A120B);border:1px solid #5A3618}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;background:var(--card);border-radius:18px;padding:14px 14px 10px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font-size:11px;color:var(--mut)}
+.bars i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:var(--or);opacity:.85;transform-origin:bottom;animation:grow .7s cubic-bezier(.22,.8,.2,1) both}
+.bars i.lo{background:#5A3618}
+@keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+.risk{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px}
+.risk .ini{width:42px;height:42px;border-radius:50%;background:#3A1515;color:#F87171;display:grid;place-items:center;font-weight:700;flex:none}
+.risk .gr span{color:#F87171}
+.wa{min-height:40px;padding:0 12px;border-radius:12px;background:#1F3D2A;color:#6EE7A0;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex:none}
+.wa.sent{background:var(--card2);color:var(--mut)}
+.msgp{background:#1F3D2A;color:#DCFCE7;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:14px;margin-top:10px;line-height:1.45}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -173,12 +219,13 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
 
 <section class="view on" id="v-splash">
   <div style="margin-top:4vh"><img id="logoImg" alt="Style Fitness Academia — No pain, no gain"><p>Seu treino com os professores da Style Fitness, na palma da mão.</p></div>
-  <button class="cta" data-go="home">Entrar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <div class="sbtns"><button class="cta" data-go="home">Entrar como aluno <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button class="cta ghost" data-go="painel">Ver painel da academia</button></div>
 </section>
 
 <div class="app">
 
-<section class="view" id="v-home">
+<section class="view" id="v-home"><div class="stg">
   <div class="top"><div class="brand"><img class="markImg" alt=""><div><b>STYLE FITNESS</b><small>Academia · Rio Preto</small></div></div><div class="av" aria-label="Perfil do aluno">L</div></div>
   <div class="mut sm">Segunda-feira</div>
   <h1>Bom treino, Lucas</h1>
@@ -200,12 +247,12 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
     <div class="pf"><img class="faceR" alt="Prof. Rafael"><div><b>Prof. Rafael</b><span>Personal · CREF</span></div></div>
   </div>
   <div class="foot">Demonstração K8 · professores, fotos e números de exemplo</div>
-</section>
+</div></section>
 
 <section class="view" id="v-treinos">
   <h1>Seus treinos</h1>
   <div class="info"><b>Divisão ABCDE</b> montada pela sua professora. Cada dia trabalha um grupo muscular, e ele descansa até o próximo treino dele.</div>
-  <div class="list" id="trCards"></div>
+  <div class="list stg" id="trCards"></div>
 </section>
 
 <section class="view" id="v-treino">
@@ -216,7 +263,7 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
     <div class="meta" id="trMeta" style="margin-top:6px"></div>
   </div>
   <div class="prog"><div id="trBar"></div></div>
-  <div class="list" id="trList"></div>
+  <div class="list stg" id="trList"></div>
   <button class="btn or full" style="margin-top:16px" id="finish">Finalizar treino</button>
 </section>
 
@@ -241,7 +288,7 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
   <div class="mut sm" style="margin-top:4px">Estude em casa e chegue na academia sabendo o que fazer.</div>
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" placeholder="Buscar exercício" aria-label="Buscar exercício"></label>
   <div class="chips" id="libChips"></div>
-  <div class="list" id="libList"></div>
+  <div class="list stg" id="libList"></div>
 </section>
 
 <section class="view" id="v-desafio">
@@ -250,10 +297,31 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
   <div class="podium" id="podium"></div>
   <div class="goal"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Sua posição</b><span class="mut sm">faltam 3 dias</span></div><div class="os" style="font-size:30px;margin-top:4px" id="myPos"></div><div class="mut sm" id="myGap" style="margin-top:2px"></div><button class="btn or full" style="margin-top:14px" id="checkin">Fiz check-in hoje</button></div>
   <div class="sec"><h2>Ranking</h2><span class="mut sm">treinos no mês</span></div>
-  <div class="list" id="rank"></div>
+  <div class="list stg" id="rank"></div>
   <div class="box"><h4>PRÊMIO</h4><p>A academia escolhe: camiseta da Style Fitness, um mês grátis ou desconto com parceiros.</p><h4>COMO PONTUA</h4><p>Cada dia de treino conta 1 ponto, marcado pelo check-in no app.</p></div>
   <div class="foot">Nomes e números de exemplo para a demonstração</div>
 </section>
+
+<section class="view" id="v-painel"><div class="stg">
+  <div class="ptop"><div class="brand"><img class="markImg" alt=""><div><b>PAINEL DA ACADEMIA</b><small>Style Fitness · visão do dono</small></div></div><button class="lk" data-go="splash">Sair</button></div>
+  <h1>Bom dia!</h1>
+  <div class="mut sm" style="margin-top:4px">Resumo desta semana</div>
+  <div class="kpis" style="margin-top:16px">
+    <div class="kp big"><span>Receita extra da academia com o Premium</span><b>R$ 544<span style="display:inline;font-size:16px;color:var(--mut)"> /mês</span></b><small>68 alunos no Premium · R$ 8 cada</small></div>
+    <div class="kp"><span>Alunos ativos</span><b>230</b><small>+6 este mês</small></div>
+    <div class="kp"><span>Usaram o app na semana</span><b>142</b><small>62% dos alunos</small></div>
+    <div class="kp"><span>Sumidos há 7+ dias</span><b style="color:#F87171">18</b><small style="color:#F87171">risco de cancelar</small></div>
+    <div class="kp"><span>Cargas para aprovar</span><b>7</b><small>sugestões do app</small></div>
+  </div>
+  <div class="sec"><h2>Check-ins da semana</h2><span class="mut sm">total 1.046</span></div>
+  <div class="bars" id="bars"></div>
+  <div class="sec"><h2>Alunos sumidos</h2><span class="mut sm">chame antes que cancelem</span></div>
+  <div class="list" id="riskList"></div>
+  <div class="box"><h4>MENSAGEM PRONTA</h4><div class="msgp" id="msgPrev"></div></div>
+  <div class="sec"><h2>Mais engajados</h2><span class="mut sm">desafio do mês</span></div>
+  <div class="list" id="topList"></div>
+  <div class="foot">Demonstração K8 · nomes e números de exemplo</div>
+</div></section>
 
 <section class="view" id="v-evolucao">
   <h1>Sua evolução</h1>
@@ -350,15 +418,28 @@ const thumb = e => e[2] ? `<span class="th" style="${bg(e[2])}"><span class="pl"
 let tt; const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),1900); };
 const now = () => document.querySelector('.view.on').id.slice(2);
 const TABS = ['home','treinos','biblioteca','desafio','evolucao'];
-function go(v, push=true){
-  const n = now(); if (push && n !== v && n !== 'splash') stack.push(n);
-  if (TABS.includes(v)) stack = [];
-  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-'+v));
-  $('nav').style.display = (v === 'splash' || v === 'ex') ? 'none' : '';
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v || (v==='treino' && b.dataset.go==='treinos')));
-  stopVid(); if (v !== 'ex') stopTimer(); render(); window.scrollTo(0,0);
+const DEPTH = {splash:0, painel:1, home:1, treinos:1, biblioteca:1, desafio:1, evolucao:1, treino:2, ex:3};
+const RISK = [['Rafaela Nunes','RN',12,3],['Thiago Moreira','TM',10,5],['Bianca Freitas','BF',9,2],['Eduardo Pires','EP',8,4]];
+const sentWA = new Set();
+function go(v, push=true, fromPop=false){
+  const n = now(); if (n === v && v !== 'ex' && v !== 'treino') { window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if (push && n !== v && n !== 'splash') stack.push(n);
+  if (!fromPop && n !== v){ const st={v,cur,curTr}; try{ n==='splash' ? history.replaceState(st,'','#'+v) : history.pushState(st,'','#'+v); }catch(e){} }
+  if (TABS.includes(v) || v === 'painel') stack = [];
+  const dir = (DEPTH[v]||1) > (DEPTH[n]||0) ? 'fwd' : (DEPTH[v]||1) < (DEPTH[n]||0) ? 'back' : (fromPop ? 'back' : 'tab');
+  const swap = () => {
+    document.querySelectorAll('.view').forEach(s => { s.classList.remove('fwd','back'); s.classList.toggle('on', s.id === 'v-'+v); });
+    $('nav').style.display = (v === 'splash' || v === 'ex' || v === 'painel') ? 'none' : '';
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === v || (v==='treino' && b.dataset.go==='treinos')));
+    stopVid(); if (v !== 'ex') stopTimer(); render(); window.scrollTo(0,0);
+  };
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.dataset.dir = dir;
+  if (document.startViewTransition && !reduce) { document.startViewTransition(swap); }
+  else { swap(); if (dir !== 'tab' && !reduce) { const el=$('v-'+v); el.classList.add(dir); } }
 }
-const back = () => go(stack.pop() || 'home', false);
+const back = () => { if (stack.length) history.back(); else go('home', false); };
+window.addEventListener('popstate', ev => { const st = ev.state; if (!st || !st.v){ go('home', false, true); return; } if (st.cur) cur = st.cur; if (st.curTr) curTr = st.curTr; stack.pop(); go(st.v, false, true); });
 function render(){
   $('homeHero').style.backgroundImage = `url(${IM.supino})`;
   $('week').innerHTML = WEEK.map(([d,k],i) => `<button class="wd${i===0?' on':''}${k?'':' off'}" ${k?`data-tr="${k}"`:'data-go="treinos"'} aria-label="${d}: ${k?'Treino '+k:'descanso'}"><small>${d}</small><b>${k||'–'}</b></button>`).join('');
@@ -401,6 +482,11 @@ function render(){
   const third = R[2][2]; $('myGap').textContent = myI<3 ? 'Você está no pódio! Continue assim.' : `Faltam ${third-me[2]+1} treinos para passar o 3º lugar.`;
   $('checkin').textContent = checked ? 'Check-in feito hoje' : 'Fiz check-in hoje'; $('checkin').style.opacity = checked ? .6 : 1;
   $('rank').innerHTML = R.map((r,k)=>`<div class="rk${r[3]?' me':''}"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
+  const days=[['Seg',212],['Ter',198],['Qua',176],['Qui',169],['Sex',151],['Sáb',88],['Dom',52]], mx=212;
+  $('bars').innerHTML = days.map(([d,n],i)=>`<div><span style="color:var(--ink);font-weight:600">${n}</span><i class="${n<100?'lo':''}" style="height:${Math.round(n/mx*80)}%;animation-delay:${i*0.05}s"></i>${d}</div>`).join('');
+  $('riskList').innerHTML = RISK.map(r=>`<div class="risk"><span class="ini">${r[1]}</span><div class="gr"><b>${r[0]}</b><span>Não vem há ${r[2]} dias · ${r[3]} treinos no mês</span></div><button class="wa${sentWA.has(r[0])?' sent':''}" data-wa="${r[0]}">${sentWA.has(r[0])?'Enviado':'WhatsApp'}</button></div>`).join('');
+  $('msgPrev').textContent = 'Oi, Rafaela! Aqui é a Prof. Gabriela, da Style Fitness. Sentimos sua falta nos treinos! Seu treino desta semana já está no app. Bora voltar? Qualquer coisa, me chama.';
+  $('topList').innerHTML = RANK.slice(0,3).map((r,k)=>`<div class="rk"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
   $('evChips').innerHTML = EV.map((x,i)=>`<button class="chip${i===evSel?' on':''}" data-ev="${i}">${x[0]}</button>`).join('');
   const v = EV[evSel][1], f = v[0], l = v[v.length-1];
   $('evLast').textContent = l+' kg'; $('evPct').textContent = '+'+Math.round((l-f)/f*100)+'%'; $('evFrom').textContent = `começou com ${f} kg`;
@@ -420,8 +506,13 @@ $('finish').addEventListener('click', () => { TR[curTr].ex.forEach((_,i)=>done[c
 $('q').addEventListener('input', ev => { q = ev.target.value.trim().toLowerCase(); render(); $('q').focus(); });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  try{ navigator.vibrate && navigator.vibrate(6); }catch(e){}
   if (b.id === 'play'){ let w=0; clearInterval(vt); $('vcapL').textContent='Reproduzindo… aqui entra o vídeo real'; vt=setInterval(()=>{w+=2; $('vbar').style.width=w+'%'; if(w>=100){clearInterval(vt); $('vcapL').textContent='Vídeo concluído';}},110); return; }
-  if (d.set !== undefined){ const arr = setsDone[cur] = setsDone[cur] || []; const i=+d.set; const k=arr.indexOf(i); if(k>=0){arr.splice(k,1); render(); return;} arr.push(i); render(); startTimer(restSec(byName(cur)[6])); return; }
+  if (d.set !== undefined){ const arr = setsDone[cur] = setsDone[cur] || []; const i=+d.set; const k=arr.indexOf(i); if(k>=0){arr.splice(k,1); render(); return;} arr.push(i);
+    const e = byName(cur), total = (e[9] || ['','','']).length, ti = TR[curTr].ex.indexOf(e);
+    if (arr.length === total && ti >= 0){ done[curTr].add(ti); toast('Todas as séries feitas. Exercício concluído!'); stopTimer(); render(); return; }
+    render(); startTimer(restSec(e[6])); return; }
+  if (d.wa){ sentWA.add(d.wa); toast('Mensagem aberta no WhatsApp (na demo, só simulado)'); render(); return; }
   if (b.id === 'applyUp'){ applied[cur] = true; toast('Carga atualizada no treino de hoje'); render(); return; }
   if (b.id === 'checkin'){ if(!checked){ checked = true; toast('Check-in feito! +1 ponto no desafio'); render(); } return; }
   if (d.go) go(d.go);
