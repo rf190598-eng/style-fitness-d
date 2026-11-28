@@ -265,6 +265,26 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .tip2{display:flex;gap:12px;background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--line)}
 .tip2 img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--or);flex:none}
 .tip2 b{display:block;font-size:13px;color:var(--or);margin-bottom:3px}.tip2 p{margin:0;font-size:14.5px;color:#E4E4E7;line-height:1.45}
+.stories{display:flex;gap:14px;overflow-x:auto;margin:16px -18px 0;padding:2px 18px 4px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.sto{flex:none;width:70px;text-align:center;font-size:11.5px;color:#D4D4D8}
+.sto .ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(var(--or),#F5C16C,var(--or));margin-bottom:5px}
+.sto.seen .ring{background:#3F3F46}
+.sto .ring img,.sto .ring span{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg);display:grid;place-items:center;background:var(--card2);font-weight:800;font-size:18px}
+.sto .ring.add{background:var(--card2)}
+.sto small{display:block;font-size:10px;color:var(--or);font-weight:700}
+.sv{position:fixed;inset:0;z-index:50;background:#000;display:none}.sv.on{display:block;animation:fadeIn .2s ease}
+.sv .bgi{position:absolute;inset:0;background:#111 center/cover;transform:scale(1.02)}
+.sv .bgi::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,rgba(0,0,0,.85))}
+.sv .bars2{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;display:flex;gap:4px;z-index:2}
+.sv .bars2 i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.sv .bars2 i b{display:block;height:100%;width:0;background:#fff}
+.sv .svh{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2}
+.sv .svh img,.sv .svh span.av2{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--or);background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:13px}
+.sv .svh b{font-size:14px}.sv .svh em{font-style:normal;font-size:12px;color:#D4D4D8;margin-left:6px}
+.sv .svx{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;color:#fff}
+.sv .svt{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 40px);z-index:2}
+.sv .svt span{display:inline-flex;align-items:center;gap:6px;background:var(--or);color:var(--orink);font-weight:800;font-size:12px;border-radius:999px;padding:5px 11px}
+.sv .svt p{font-size:19px;line-height:1.4;font-weight:600;margin:12px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.sv .tapL,.sv .tapR{position:absolute;top:80px;bottom:0;z-index:1;width:35%}.sv .tapL{left:0}.sv .tapR{right:0;width:65%}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -353,6 +373,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 
 <section class="view" id="v-mural">
   <div class="mhead"><div><h1>Mural</h1><div class="mut sm" style="margin-top:4px">Só alunos da Style Fitness veem</div></div><button class="postbtn" id="newPost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Postar</button></div>
+  <div class="stories" id="stories"></div>
   <div class="feed stg" id="feed"></div>
   <div class="foot">Posts moderados pelos professores · demonstração com pessoas e nomes de exemplo</div>
 </section>
@@ -413,6 +434,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <button data-go="desafio"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i>Desafio</button>
   <button data-go="evolucao"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 6-8"/></svg></i>Evolução</button>
 </div></nav>
+<div class="sv" id="sv" role="dialog" aria-label="Stories"><div class="bgi" id="svBg"></div><div class="bars2" id="svBars"></div><div class="svh"><span id="svAv"></span><div><b id="svWho"></b><em id="svTime"></em></div><button class="svx" id="svClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button class="tapL" id="svPrev" aria-label="Story anterior"></button><button class="tapR" id="svNext" aria-label="Próximo story"></button><div class="svt"><span id="svTag"></span><p id="svText"></p></div></div>
 <div class="modal" id="mShare" role="dialog" aria-label="Compartilhar no Instagram"><div class="sheet2"><div class="grab"></div><h2 style="text-align:center">Compartilhar nos stories</h2><div class="mut sm" style="text-align:center;margin-top:4px">Com a moldura da Style Fitness</div>
   <div class="story" id="story"><div class="st1"><img class="markImg" alt="">STYLE FITNESS</div><div class="st2"><b id="stTitle"></b><span id="stTag"></span><small>@stylefitnessrp · No pain, no gain</small></div></div>
   <button class="btn or full" id="doShare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Postar no Instagram</button>
@@ -517,6 +539,31 @@ let POSTS = [
  {id:'p2',who:'Júlia Torres',ini:'JT',time:'há 3 h',img:'post_f',badge:'TREINO E',text:'Posterior e glúteo feitos. Elevação pélvica subiu para 70 kg!',tags:['Treino E','Recorde pessoal','8º no desafio'],rx:{f:23,m:12,c:9},st:'Treino E feito',stt:'RECORDE · 70 KG'},
  {id:'p3',who:'Matheus Oliveira',ini:'MO',time:'há 5 h',img:'post_m',badge:'TREINO A',text:'Treino A pago. Rumo ao bi do desafio.',tags:['Treino A','Peito e Tríceps','Sequência de 9 dias'],rx:{f:19,m:15,c:6},st:'Treino A feito',stt:'9 DIAS SEGUIDOS'}
 ];
+const STORIES = [
+ {id:'g',who:'Prof. Gabriela',av:'face_g',role:'Professora',items:[
+   {img:'agacha',time:'7h12',tag:'DICA DO DIA',text:'Bom dia, pessoal! No agachamento, joelho acompanha a ponta do pé. Nada de deixar o joelho entrar na subida.'},
+   {img:'pelvica',time:'7h15',tag:'NOVIDADE',text:'Vídeo novo de elevação pélvica na Biblioteca. Assistam antes do treino de sexta!'}]},
+ {id:'r',who:'Prof. Rafael',av:'face_r',role:'Personal',items:[
+   {img:'supino',time:'6h40',tag:'DICA DO DIA',text:'Segunda é dia de peito. Escápulas encaixadas no supino e controle na descida. Quem me ver no salão, chama!'}]},
+ {id:'a',who:'Style Fitness',av:'mark',role:'Academia',items:[
+   {img:'kit',time:'8h00',tag:'DESAFIO',text:'Faltam 3 dias para fechar o desafio de novembro. O 1º lugar leva o kit Whey + Creatina!'}]},
+ {id:'j',who:'Júlia Torres',av:null,ini:'JT',role:'Aluna',items:[
+   {img:'post_f',time:'9h20',tag:'TREINO E',text:'Recorde na elevação pélvica hoje!'}]},
+ {id:'m',who:'Matheus Oliveira',av:null,ini:'MO',role:'Aluno',items:[
+   {img:'post_m',time:'10h05',tag:'TREINO A',text:'Rumo ao bi do desafio.'}]}
+];
+const seen = new Set(); let svS=0, svI=0, svT=null;
+function openStory(si){ svS=si; svI=0; $('sv').classList.add('on'); showStory(); }
+function closeStory(){ clearTimeout(svT); $('sv').classList.remove('on'); render(); }
+function showStory(){ clearTimeout(svT); const st=STORIES[svS], it=st.items[svI]; seen.add(st.id);
+  $('svBg').style.backgroundImage=`url(${IM[it.img]})`; $('svWho').textContent=st.who; $('svTime').textContent=it.time; $('svTag').textContent=it.tag; $('svText').textContent=it.text;
+  $('svAv').outerHTML = st.av ? `<img id="svAv" src="${IM[st.av]}" alt="">` : `<span id="svAv" class="av2">${st.ini}</span>`;
+  $('svBars').innerHTML = st.items.map((_,k)=>`<i><b style="width:${k<svI?100:0}%"></b></i>`).join('');
+  const cur=$('svBars').children[svI].firstChild; requestAnimationFrame(()=>{ cur.style.transition='width 5s linear'; cur.style.width='100%'; });
+  svT=setTimeout(nextStory,5000); }
+function nextStory(){ const st=STORIES[svS]; if(svI<st.items.length-1){svI++; showStory();} else if(svS<STORIES.length-1){svS++; svI=0; showStory();} else closeStory(); }
+function prevStory(){ if(svI>0){svI--;} else if(svS>0){svS--; svI=0;} showStory(); }
+$('svNext').addEventListener('click',nextStory); $('svPrev').addEventListener('click',prevStory); $('svClose').addEventListener('click',closeStory);
 const myRx = {}; let shareId = null, postOpt = 'A';
 function go(v, push=true, fromPop=false){
   const n = now(); if (n === v && v !== 'ex' && v !== 'treino') { window.scrollTo({top:0,behavior:'smooth'}); return; }
@@ -585,6 +632,7 @@ function render(){
   $('msgPrev').textContent = 'Oi, Rafaela! Aqui é a Prof. Gabriela, da Style Fitness. Sentimos sua falta nos treinos! Seu treino desta semana já está no app. Bora voltar? Qualquer coisa, me chama.';
   $('topList').innerHTML = RANK.slice(0,3).map((r,k)=>`<div class="rk"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
   $('fichaLine').textContent = onboarded ? `Seu treino: ${obAns.obj} · ${obAns.exp} · ${obAns.dias}` : 'Seu treino: Ganhar massa · Intermediário · 5 dias';
+  $('stories').innerHTML = `<div class="sto"><button class="ring add" id="addStory" aria-label="Postar story"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EB8734" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>Seu story</div>` + STORIES.map((st,i)=>`<div class="sto${seen.has(st.id)?' seen':''}"><button class="ring" data-story="${i}" aria-label="Ver stories de ${st.who}">${st.av?`<img src="${IM[st.av]}" alt="">`:`<span>${st.ini}</span>`}</button>${st.who.replace('Prof. ','').split(' ')[0]}<small>${st.role}</small></div>`).join('');
   $('feed').innerHTML = POSTS.map(p=>`<article class="post${p.off?' off':''}"><div class="ph"><span class="ini">${p.ini==='mark'?`<img src="${IM.mark}" alt="">`:p.ini}</span><span class="who"><b>${p.who}</b><span>${p.time}</span></span><span class="badge${p.off?' gold':''}">${p.badge}</span><button class="more" data-more aria-label="Opções do post"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>${p.img?`<img class="pimg" src="${IM[p.img]}" alt="Foto do post de ${p.who}">`:''}<div class="ptext">${p.text}</div><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="pact">${[['f','🔥'],['m','💪'],['c','👏']].map(([k,e])=>{const on=(myRx[p.id]||'')===k;return `<button class="rx${on?' on':''}" data-rx="${p.id}|${k}" aria-label="Reagir">${e} ${p.rx[k]+(on?1:0)}</button>`}).join('')}<button class="share" data-share="${p.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Stories</button></div></article>`).join('');
   $('evChips').innerHTML = EV.map((x,i)=>`<button class="chip${i===evSel?' on':''}" data-ev="${i}">${x[0]}</button>`).join('');
   const v = EV[evSel][1], f = v[0], l = v[v.length-1];
@@ -615,6 +663,8 @@ document.addEventListener('click', ev => {
   if (d.wa){ sentWA.add(d.wa); toast('Mensagem aberta no WhatsApp (na demo, só simulado)'); render(); return; }
   if (b.id === 'enterAluno'){ if (onboarded) go('home'); else { obStep=0; renderOb(); go('boas'); } return; }
   if (d.ob){ const [k,v]=d.ob.split('|'); obAns[k]=v; b.classList.add('on'); setTimeout(()=>{ obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); },180); return; }
+  if (d.story !== undefined){ openStory(+d.story); return; }
+  if (b.id === 'addStory'){ toast('Aqui o aluno grava ou escolhe um vídeo de até 30 s'); return; }
   if (d.rx){ const [id,k]=d.rx.split('|'); myRx[id] = myRx[id]===k ? '' : k; render(); return; }
   if (d.share){ shareId=d.share; const p=POSTS.find(x=>x.id===d.share); $('story').style.backgroundImage = p.img?`url(${IM[p.img]})`:'linear-gradient(135deg,#3A2412,#0A0A0B)'; $('stTitle').textContent=p.st; $('stTag').textContent=p.stt; $('mShare').classList.add('on'); return; }
   if (d.close !== undefined){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); return; }
