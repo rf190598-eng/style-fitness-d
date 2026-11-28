@@ -151,6 +151,20 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
 .rk .ini{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .rk .nm{flex:1;font-weight:600}.rk .pt{font-family:Oswald,sans-serif;font-size:20px;font-weight:600}.rk .pt small{font-family:Inter,sans-serif;font-size:11px;color:var(--mut);font-weight:500;margin-left:3px}
 .rk.me{background:var(--brown);border:1px solid var(--or)}.rk.me .pos,.rk.me .pt{color:var(--or)}
+.srows{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px}
+.srow.ok{outline:1.5px solid var(--or)}
+.sn{width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-family:Oswald,sans-serif;font-weight:600;flex:none}
+.srow.ok .sn{background:var(--or);color:var(--orink)}
+.si{flex:1}.si small,.sf small{display:block;font-size:11px;color:var(--mut)}.si b{font-family:Oswald,sans-serif;font-size:19px;font-weight:600}
+.sf{display:flex;flex-direction:column;align-items:center}.sf span{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}
+.sf input{width:58px;background:var(--card2);border:1px solid var(--line);border-radius:10px;text-align:center;font-size:18px;font-weight:700;padding:7px 0;font-family:Oswald,sans-serif}
+.sck{width:44px;height:44px;border-radius:50%;border:2px solid #3F3F46;display:grid;place-items:center;flex:none}
+.sck.on{background:var(--or);border-color:var(--or)}
+.up{background:linear-gradient(135deg,#3A2412,#1A120B);border:1px solid #5A3618;border-radius:18px;padding:16px;margin:14px 0 12px}
+.up b{display:block;font-size:15px;margin-bottom:4px}.up p{margin:0;font-size:14px;color:#E4E4E7}
+.up .btn{margin-top:12px;min-height:46px;font-size:15px}
+.up.done{background:var(--card);border-color:var(--line)}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -217,7 +231,8 @@ nav button.on{color:var(--or)}nav button.on i{background:rgba(235,135,52,.16)}
   <div class="pills" id="exPills"></div>
   <div class="box"><h4>COMO FAZER</h4><p id="exHow"></p><h4>ERRO COMUM</h4><p id="exErr"></p></div>
   <div class="sec"><h2>Suas séries</h2><span class="mut sm" id="exLast"></span></div>
-  <div class="sets" id="exSets"></div>
+  <div id="exUp"></div>
+  <div class="srows" id="exSets"></div>
   <button class="btn or full" style="margin-top:16px" id="exDone">Concluir exercício</button>
 </section>
 
@@ -315,6 +330,8 @@ const GROUPS = ['Todos','Peito','Tríceps','Costas','Bíceps','Quadríceps','Pos
 const EV = [['Supino reto',[40,40,40,45,45,45,50,50]],['Agachamento',[60,60,65,65,70,70,75,80]],['Puxada frontal',[35,35,40,40,40,45,45,50]],['Elevação pélvica',[40,40,45,50,50,55,60,70]]];
 const done = {A:new Set([0]),B:new Set(),C:new Set(),D:new Set(),E:new Set()};
 const RANK = [['Ana Paula','AP',19],['Bruno Santos','BS',18],['Carla Mendes','CM',17],['Diego Rocha','DR',16],['Lucas (você)','L',14,1],['Fernanda Lima','FL',13],['Gustavo Alves','GA',12],['Júlia Torres','JT',11],['Marcos Vieira','MV',10],['Paula Costa','PC',9]];
+const SUG = {'Supino reto com barra':{from:['50','50','45','45'],to:['55','55','50','50'],msg:'Você fez todas as repetições com 50 kg nos últimos 2 treinos.'},'Agachamento livre':{from:['80','80','75','75'],to:['85','85','80','80'],msg:'Você fez todas as repetições com 80 kg nos últimos 2 treinos.'}};
+const applied = {};
 let checked = false, setsDone = {}, tLeft = 0, tTotal = 0, tInt = null;
 const restSec = r => /min/.test(r) ? parseInt(r)*60 : parseInt(r);
 const mmss = n => Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -362,8 +379,13 @@ function render(){
     $('exName').textContent = e[0];
     $('exPills').innerHTML = [e[1], e[5], 'Descanso '+e[6]].map(p=>`<span class="pill">${p}</span>`).join('');
     $('exHow').textContent = e[7]; $('exErr').textContent = e[8];
-    $('exLast').textContent = e[9] ? `Última vez: ${e[9][e[9].length-1]} kg` : 'Peso do corpo';
-    $('exSets').innerHTML = (e[9] || ['–','–','–']).map((k,i)=>`<div class="set"><label for="s${i}">Série ${i+1}</label><input id="s${i}" inputmode="numeric" value="${k}"><small>${e[9]?'kg':'corpo'}</small><button class="sdone${(setsDone[cur]||[]).includes(i)?' on':''}" data-set="${i}">${(setsDone[cur]||[]).includes(i)?'Feita':'Marcar feita'}</button></div>`).join('');
+    const reps = e[5].split(' x ')[1] || '';
+    const sg = SUG[e[0]], up = sg && applied[e[0]];
+    const loads = e[9] ? (up ? sg.to : e[9]) : null;
+    $('exLast').textContent = `montado por ${e[3]}`;
+    $('exUp').innerHTML = sg ? (up ? `<div class="up done"><b>Carga atualizada</b><p>As séries 1 e 2 agora estão com ${sg.to[0]} kg. ${e[3]} vai acompanhar como você se sai.</p></div>` : `<div class="up"><b>Hora de subir a carga</b><p>${sg.msg} ${e[3]} aprovou: séries 1 e 2 com ${sg.to[0]} kg.</p><button class="btn or full" id="applyUp">Aplicar no treino de hoje</button></div>`) : '';
+    const dn = setsDone[cur] || [];
+    $('exSets').innerHTML = (loads || ['','','']).map((k,i)=>`<div class="srow${dn.includes(i)?' ok':''}"><span class="sn">${i+1}</span><div class="si"><small>Indicado · ${e[3]}</small><b>${loads ? k+' kg' : 'Peso do corpo'} × ${reps}</b></div>${loads ? `<label class="sf"><small>Você fez</small><span><input id="s${i}" inputmode="numeric" value="${k}" aria-label="Carga feita na série ${i+1}">kg</span></label>` : ''}<button class="sck${dn.includes(i)?' on':''}" data-set="${i}" aria-label="Marcar série ${i+1} como feita">${chkIco(dn.includes(i))}</button></div>`).join('');
     $('exDone').style.display = TR[curTr].ex.includes(e) ? '' : 'none';
   }
   $('libChips').innerHTML = GROUPS.map(g=>`<button class="chip${g===libG?' on':''}" data-lib="${g}">${g}</button>`).join('');
@@ -400,6 +422,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (b.id === 'play'){ let w=0; clearInterval(vt); $('vcapL').textContent='Reproduzindo… aqui entra o vídeo real'; vt=setInterval(()=>{w+=2; $('vbar').style.width=w+'%'; if(w>=100){clearInterval(vt); $('vcapL').textContent='Vídeo concluído';}},110); return; }
   if (d.set !== undefined){ const arr = setsDone[cur] = setsDone[cur] || []; const i=+d.set; const k=arr.indexOf(i); if(k>=0){arr.splice(k,1); render(); return;} arr.push(i); render(); startTimer(restSec(byName(cur)[6])); return; }
+  if (b.id === 'applyUp'){ applied[cur] = true; toast('Carga atualizada no treino de hoje'); render(); return; }
   if (b.id === 'checkin'){ if(!checked){ checked = true; toast('Check-in feito! +1 ponto no desafio'); render(); } return; }
   if (d.go) go(d.go);
   else if (d.back !== undefined) back();
