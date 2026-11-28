@@ -285,6 +285,9 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .sv .svt span{display:inline-flex;align-items:center;gap:6px;background:var(--or);color:var(--orink);font-weight:800;font-size:12px;border-radius:999px;padding:5px 11px}
 .sv .svt p{font-size:19px;line-height:1.4;font-weight:600;margin:12px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .sv .tapL,.sv .tapR{position:absolute;top:80px;bottom:0;z-index:1;width:35%}.sv .tapL{left:0}.sv .tapR{right:0;width:65%}
+.fq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fq div{background:var(--card);border-radius:14px;padding:12px}.fq span{display:block;font-size:11.5px;color:var(--mut)}.fq b{font-size:15px}
+.alert{display:flex;gap:10px;align-items:flex-start;background:#3A1515;border:1px solid #7F2B2B;color:#FECACA;border-radius:14px;padding:12px;margin-top:12px;font-size:14px}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -407,6 +410,8 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="sec"><h2>Alunos sumidos</h2><span class="mut sm">chame antes que cancelem</span></div>
   <div class="list" id="riskList"></div>
   <div class="box"><h4>MENSAGEM PRONTA</h4><div class="msgp" id="msgPrev"></div></div>
+  <div class="sec"><h2>Fichas dos alunos</h2><span class="mut sm">respostas do cadastro</span></div>
+  <div class="list" id="fichas"></div>
   <div class="sec"><h2>Mais engajados</h2><span class="mut sm">desafio do mês</span></div>
   <div class="list" id="topList"></div>
   <div class="foot">Demonstração K8 · nomes e números de exemplo</div>
@@ -435,6 +440,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <button data-go="evolucao"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 6-8"/></svg></i>Evolução</button>
 </div></nav>
 <div class="sv" id="sv" role="dialog" aria-label="Stories"><div class="bgi" id="svBg"></div><div class="bars2" id="svBars"></div><div class="svh"><span id="svAv"></span><div><b id="svWho"></b><em id="svTime"></em></div><button class="svx" id="svClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button class="tapL" id="svPrev" aria-label="Story anterior"></button><button class="tapR" id="svNext" aria-label="Próximo story"></button><div class="svt"><span id="svTag"></span><p id="svText"></p></div></div>
+<div class="modal" id="mFicha" role="dialog" aria-label="Ficha do aluno"><div class="sheet2"><div class="grab"></div><div id="fichaBox"></div><button class="btn full" data-close style="margin-top:10px;color:var(--mut)">Fechar</button></div></div>
 <div class="modal" id="mShare" role="dialog" aria-label="Compartilhar no Instagram"><div class="sheet2"><div class="grab"></div><h2 style="text-align:center">Compartilhar nos stories</h2><div class="mut sm" style="text-align:center;margin-top:4px">Com a moldura da Style Fitness</div>
   <div class="story" id="story"><div class="st1"><img class="markImg" alt="">STYLE FITNESS</div><div class="st2"><b id="stTitle"></b><span id="stTag"></span><small>@stylefitnessrp · No pain, no gain</small></div></div>
   <button class="btn or full" id="doShare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Postar no Instagram</button>
@@ -523,15 +529,18 @@ const sentWA = new Set();
 const OBQ = [
  ['Qual é o seu objetivo?','obj',[['Ganhar massa','hipertrofia'],['Emagrecer','queimar gordura'],['Definir','perder gordura e manter músculo'],['Saúde e disposição','treinar com constância'],['Força','levantar mais peso']]],
  ['Há quanto tempo você treina?','exp',[['Nunca treinei','vou começar agora'],['Até 3 meses','ainda me adaptando'],['De 3 meses a 1 ano','já conheço o básico'],['De 1 a 2 anos','treino com frequência'],['Mais de 2 anos','experiente']]],
+ ['Quanto tempo você tem por treino?','tempo',[['30 minutos','treino rápido'],['45 minutos','o mais comum'],['1 hora','treino completo'],['Mais de 1 hora','sem pressa']]],
+ ['Em que horário você costuma treinar?','hora',[['Manhã','6h às 12h'],['Tarde','12h às 18h'],['Noite','18h às 22h'],['Varia','depende do dia']]],
+ ['Sente alguma dor ou tem alguma lesão?','dor',[['Não','estou bem'],['Joelho','dor ou lesão'],['Coluna ou lombar','dor ou lesão'],['Ombro','dor ou lesão'],['Outra','conto ao professor']]],
  ['Quantos dias por semana você quer treinar?','dias',[['2 dias','corpo inteiro nos dois dias'],['3 dias','divisão ABC'],['4 dias','divisão ABCD'],['5 dias','divisão ABCDE'],['6 dias','segunda a sábado · ABC duas vezes']]]
 ];
-let obStep = 0, onboarded = false; const obAns = {};
+let obStep = 0, onboarded = false; const obAns = {obj:'Ganhar massa',exp:'De 1 a 2 anos',tempo:'1 hora',hora:'Noite',dor:'Não',dias:'5 dias'};
 function renderOb(){
   const box = $('obBox');
   if (obStep < OBQ.length){ const [q,k,opts]=OBQ[obStep];
-    box.innerHTML = `<div class="obp">${OBQ.map((_,i)=>`<i class="${i<=obStep?'on':''}"></i>`).join('')}</div><div class="mut sm">Pergunta ${obStep+1} de 3</div><div class="obq">${q}</div><div class="mut sm">Os professores da Style Fitness criaram um treino para cada perfil.</div><div class="obo stg">${opts.map(o=>`<button data-ob="${k}|${o[0]}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>`;
+    box.innerHTML = `<div class="obp">${OBQ.map((_,i)=>`<i class="${i<=obStep?'on':''}"></i>`).join('')}</div><div class="mut sm">Pergunta ${obStep+1} de ${OBQ.length}</div><div class="obq">${q}</div><div class="mut sm">Os professores da Style Fitness criaram um treino para cada perfil.</div><div class="obo stg">${opts.map(o=>`<button data-ob="${k}|${o[0]}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>`;
   } else {
-    box.innerHTML = `<div class="ready"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div><p class="mut" style="max-width:300px;margin:8px auto 0">Objetivo: ${obAns.obj}<br>Experiência: ${obAns.exp}<br>${obAns.dias} por semana<br><br>Treino montado pelos professores da Style Fitness, com vídeo em cada exercício.</p></div><button class="btn or full" data-go="home" style="margin-top:24px">Ver meu treino</button>`;
+    box.innerHTML = `<div class="ready"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div><p class="mut" style="max-width:300px;margin:8px auto 0">Objetivo: ${obAns.obj}<br>Experiência: ${obAns.exp}<br>${obAns.dias} por semana · ${obAns.tempo} por treino<br><br>Treino montado pelos professores da Style Fitness, com vídeo em cada exercício.</p></div><label style="display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px;margin-top:22px;font-size:13.5px;color:#D4D4D8;line-height:1.45"><input type="checkbox" id="consent" style="width:22px;height:22px;accent-color:#EB8734;flex:none;margin-top:1px">Autorizo os professores da Style Fitness a ver minhas respostas, inclusive sobre dores e lesões, para me orientar no treino.</label><button class="btn or full" id="obDone" style="margin-top:14px">Ver meu treino</button>`;
   }
 }
 let POSTS = [
@@ -552,6 +561,16 @@ const STORIES = [
  {id:'m',who:'Matheus Oliveira',av:null,ini:'MO',role:'Aluno',items:[
    {img:'post_m',time:'10h05',tag:'TREINO A',text:'Rumo ao bi do desafio.'}]}
 ];
+const FICHAS = () => [
+ {n:'Lucas', ini:'L', a: obAns, last:'hoje', freq:'14 treinos no mês'},
+ {n:'Rafaela Nunes', ini:'RN', a:{obj:'Emagrecer',exp:'Até 3 meses',tempo:'45 minutos',hora:'Manhã',dor:'Joelho',dias:'3 dias'}, last:'há 12 dias', freq:'3 treinos no mês'},
+ {n:'Thiago Moreira', ini:'TM', a:{obj:'Força',exp:'Mais de 2 anos',tempo:'Mais de 1 hora',hora:'Noite',dor:'Ombro',dias:'6 dias'}, last:'há 10 dias', freq:'5 treinos no mês'}
+];
+function openFicha(i){ const f=FICHAS()[i], a=f.a;
+  $('fichaBox').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><span class="ini" style="width:52px;height:52px;border-radius:50%;background:var(--brown);color:var(--or);display:grid;place-items:center;font-weight:800;font-size:18px">${f.ini}</span><div><h2>${f.n}</h2><span class="mut sm">Último treino: ${f.last} · ${f.freq}</span></div></div>`
+   + (a.dor && a.dor!=='Não' ? `<div class="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="flex:none"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Atenção: ${a.dor.toLowerCase()}.</b> Cuidado na escolha de exercícios e cargas.</span></div>` : '')
+   + `<div class="fq"><div><span>Objetivo</span><b>${a.obj}</b></div><div><span>Experiência</span><b>${a.exp}</b></div><div><span>Dias por semana</span><b>${a.dias}</b></div><div><span>Tempo por treino</span><b>${a.tempo}</b></div><div><span>Horário</span><b>${a.hora}</b></div><div><span>Dor ou lesão</span><b>${a.dor}</b></div></div>`;
+  $('mFicha').classList.add('on'); }
 const seen = new Set(); let svS=0, svI=0, svT=null;
 function openStory(si){ svS=si; svI=0; $('sv').classList.add('on'); showStory(); }
 function closeStory(){ clearTimeout(svT); $('sv').classList.remove('on'); render(); }
@@ -633,6 +652,7 @@ function render(){
   $('topList').innerHTML = RANK.slice(0,3).map((r,k)=>`<div class="rk"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
   $('fichaLine').textContent = onboarded ? `Seu treino: ${obAns.obj} · ${obAns.exp} · ${obAns.dias}` : 'Seu treino: Ganhar massa · Intermediário · 5 dias';
   $('stories').innerHTML = `<div class="sto"><button class="ring add" id="addStory" aria-label="Postar story"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EB8734" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>Seu story</div>` + STORIES.map((st,i)=>`<div class="sto${seen.has(st.id)?' seen':''}"><button class="ring" data-story="${i}" aria-label="Ver stories de ${st.who}">${st.av?`<img src="${IM[st.av]}" alt="">`:`<span>${st.ini}</span>`}</button>${st.who.replace('Prof. ','').split(' ')[0]}<small>${st.role}</small></div>`).join('');
+  $('fichas').innerHTML = FICHAS().map((f,i)=>`<button class="row" data-ficha="${i}"><span class="ini" style="width:42px;height:42px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;flex:none">${f.ini}</span><span class="gr"><b>${f.n}</b><span>${f.a.obj} · ${f.a.dias} · ${f.a.dor==='Não'?'sem dores':'dor: '+f.a.dor.toLowerCase()}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
   $('feed').innerHTML = POSTS.map(p=>`<article class="post${p.off?' off':''}"><div class="ph"><span class="ini">${p.ini==='mark'?`<img src="${IM.mark}" alt="">`:p.ini}</span><span class="who"><b>${p.who}</b><span>${p.time}</span></span><span class="badge${p.off?' gold':''}">${p.badge}</span><button class="more" data-more aria-label="Opções do post"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>${p.img?`<img class="pimg" src="${IM[p.img]}" alt="Foto do post de ${p.who}">`:''}<div class="ptext">${p.text}</div><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="pact">${[['f','🔥'],['m','💪'],['c','👏']].map(([k,e])=>{const on=(myRx[p.id]||'')===k;return `<button class="rx${on?' on':''}" data-rx="${p.id}|${k}" aria-label="Reagir">${e} ${p.rx[k]+(on?1:0)}</button>`}).join('')}<button class="share" data-share="${p.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Stories</button></div></article>`).join('');
   $('evChips').innerHTML = EV.map((x,i)=>`<button class="chip${i===evSel?' on':''}" data-ev="${i}">${x[0]}</button>`).join('');
   const v = EV[evSel][1], f = v[0], l = v[v.length-1];
@@ -665,6 +685,8 @@ document.addEventListener('click', ev => {
   if (d.ob){ const [k,v]=d.ob.split('|'); obAns[k]=v; b.classList.add('on'); setTimeout(()=>{ obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); },180); return; }
   if (d.story !== undefined){ openStory(+d.story); return; }
   if (b.id === 'addStory'){ toast('Aqui o aluno grava ou escolhe um vídeo de até 30 s'); return; }
+  if (b.id === 'obDone'){ if(!$('consent').checked){ toast('Marque a autorização para continuar'); return; } go('home'); return; }
+  if (d.ficha !== undefined){ openFicha(+d.ficha); return; }
   if (d.rx){ const [id,k]=d.rx.split('|'); myRx[id] = myRx[id]===k ? '' : k; render(); return; }
   if (d.share){ shareId=d.share; const p=POSTS.find(x=>x.id===d.share); $('story').style.backgroundImage = p.img?`url(${IM[p.img]})`:'linear-gradient(135deg,#3A2412,#0A0A0B)'; $('stTitle').textContent=p.st; $('stTag').textContent=p.stt; $('mShare').classList.add('on'); return; }
   if (d.close !== undefined){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); return; }
