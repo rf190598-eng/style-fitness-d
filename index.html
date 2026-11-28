@@ -631,7 +631,7 @@ const OBQ = [
  {sec:'Sua rotina', q:'Em que horário você costuma treinar?', k:'hora', o:[['Manhã','6h às 12h'],['Tarde','12h às 18h'],['Noite','18h às 22h'],['Varia','depende do dia']]},
  {sec:'Sua rotina', q:'Como é o seu dia fora da academia?', k:'ativ', o:[['Fico muito sentado','escritório, carro, estudo'],['Me movimento um pouco','ando, fico em pé às vezes'],['Trabalho pesado','esforço físico no dia a dia']]},
  {sec:'Sua rotina', q:'Quantas horas você dorme por noite?', k:'sono', o:[['Menos de 6 horas','durmo pouco'],['De 6 a 8 horas','o recomendado'],['Mais de 8 horas','durmo bastante']]},
- {sec:'Sua saúde', q:'Sente dor ou tem lesão em alguma região?', sub:'Pode marcar mais de uma.', k:'dor', multi:true, o:[['Nenhuma',''],['Joelho',''],['Coluna ou lombar',''],['Ombro',''],['Quadril',''],['Punho ou cotovelo',''],['Tornozelo','']]},
+ {sec:'Sua saúde', q:'Sente dor ou tem lesão em alguma região?', sub:'Se for mais de uma, o professor conversa com você no salão.', k:'dor', o:[['Nenhuma','estou bem'],['Joelho',''],['Coluna ou lombar',''],['Ombro',''],['Quadril',''],['Punho ou cotovelo',''],['Tornozelo',''],['Mais de uma região','o professor vai conversar com você']]},
  {sec:'Sua saúde', q:'Fez alguma cirurgia nos últimos 12 meses?', k:'cirurgia', o:[['Não',''],['Sim','o professor vai conversar com você']]},
  {sec:'Sua saúde', q:'Algum médico já disse que você tem problema no coração ou pressão alta?', k:'coracao', o:[['Não',''],['Sim','']]},
  {sec:'Sua saúde', q:'Sente dor no peito, tontura ou falta de ar quando faz esforço?', k:'sintomas', o:[['Não',''],['Sim','']]},
@@ -861,7 +861,7 @@ document.addEventListener('click', ev => {
   if (b.id === 'enterAluno'){ if (onboarded) go('home'); else { obStep=0; multiSel=[]; renderOb(); go('boas'); } return; }
   if (d.ob){ const [k,v]=d.ob.split('|'); const Q=OBQ[obStep];
     if (Q.multi){ if(v==='Nenhuma') multiSel=['Nenhuma']; else { multiSel=multiSel.filter(x=>x!=='Nenhuma'); multiSel.includes(v)?multiSel.splice(multiSel.indexOf(v),1):multiSel.push(v); } renderOb(); return; }
-    obAns[k]=v; b.classList.add('on'); setTimeout(()=>{ obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); },170); return; }
+    obAns[k]= k==='dor' ? [v] : v; b.classList.add('on'); setTimeout(()=>{ obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); },170); return; }
   if (b.id === 'obNext'){ obAns.dor = multiSel.length ? multiSel.slice() : ['Nenhuma']; obStep++; if(obStep>=OBQ.length) onboarded=true; renderOb(); window.scrollTo(0,0); return; }
   if (b.id === 'obBack'){ obStep=Math.max(0,obStep-1); renderOb(); return; }
   if (d.pf){ profF=d.pf; renderProf(); return; }
