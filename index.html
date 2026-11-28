@@ -305,6 +305,23 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .att .ai{width:40px;height:40px;border-radius:11px;background:var(--or);color:var(--orink);display:grid;place-items:center;font-family:Oswald,sans-serif;font-weight:700;font-size:18px;flex:none}
 .att b{display:block;font-size:14.5px}.att span{font-size:12.5px;color:#FED7AA}
 .patt{margin:8px 14px 0}
+.lockc{text-align:center;background:var(--card);border-radius:20px;padding:28px 20px;margin-top:18px;border:1px solid var(--line)}
+.lockc .li{width:64px;height:64px;border-radius:50%;background:var(--card2);display:grid;place-items:center;margin:0 auto 14px}
+.cbar{display:flex;align-items:center;gap:12px;margin-top:14px;border-radius:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}
+.cbar.ok{background:#14261B;border-color:#1F4D30}.cbar b{display:block;font-size:14.5px}.cbar span{font-size:12.5px;color:var(--mut)}
+.cbar button{margin-left:auto;flex:none}
+.rules{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:10px}
+.rules li{display:flex;gap:10px;font-size:14.5px;line-height:1.45;color:#E4E4E7;background:var(--card);border-radius:14px;padding:12px 14px}
+.rules li i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800}
+.rules .y i{background:#14261B;color:#6EE7A0}.rules .n i{background:#3A1515;color:#FCA5A5}
+.qr{position:relative;width:230px;height:230px;margin:18px auto;border-radius:22px;background:#0A0A0B;overflow:hidden}
+.qr::before{content:"";position:absolute;inset:18px;border:3px solid var(--or);border-radius:16px;opacity:.9}
+.qr::after{content:"";position:absolute;left:24px;right:24px;height:3px;background:var(--or);top:30px;animation:scan 1.6s ease-in-out infinite alternate;box-shadow:0 0 18px var(--or)}
+@keyframes scan{to{top:196px}}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px;width:100%}
+.tgl b{display:block;font-size:14.5px}.tgl span{font-size:12.5px;color:var(--mut)}
+.sw{width:46px;height:28px;border-radius:999px;background:#3F3F46;position:relative;flex:none;transition:background .2s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tgl.on .sw{background:var(--or)}.tgl.on .sw::after{transform:translateX(18px)}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -394,6 +411,8 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 
 <section class="view" id="v-mural">
   <div class="mhead"><div><h1>Mural</h1><div class="mut sm" style="margin-top:4px">Só alunos da Style Fitness veem</div></div><button class="postbtn" id="newPost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Postar</button></div>
+  <div id="muralLock"></div>
+  <div id="checkBar"></div>
   <div class="stories" id="stories"></div>
   <div class="feed stg" id="feed"></div>
   <div class="foot">Posts moderados pelos professores · demonstração com pessoas e nomes de exemplo</div>
@@ -408,7 +427,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="goal"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Sua posição</b><span class="mut sm">faltam 3 dias</span></div><div class="os" style="font-size:30px;margin-top:4px" id="myPos"></div><div class="mut sm" id="myGap" style="margin-top:2px"></div><button class="btn or full" style="margin-top:14px" id="checkin">Fiz check-in hoje</button></div>
   <div class="sec"><h2>Ranking</h2><span class="mut sm">treinos no mês</span></div>
   <div class="list stg" id="rank"></div>
-  <div class="box"><h4>COMO PONTUA</h4><p>Cada dia de treino conta 1 ponto, marcado pelo check-in no app.</p></div>
+  <div class="box"><h4>COMO PONTUA</h4><p>1 ponto por dia de treino, pelo check-in com o QR code da recepção. Posts no Mural não contam pontos: ganha quem mais vem treinar.</p></div>
   <div class="foot">Nomes e números de exemplo para a demonstração</div>
 </section>
 
@@ -474,12 +493,28 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 </div></nav>
 <div class="sv" id="sv" role="dialog" aria-label="Stories"><div class="bgi" id="svBg"></div><div class="bars2" id="svBars"></div><div class="svh"><span id="svAv"></span><div><b id="svWho"></b><em id="svTime"></em></div><button class="svx" id="svClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button class="tapL" id="svPrev" aria-label="Story anterior"></button><button class="tapR" id="svNext" aria-label="Próximo story"></button><div class="svt"><span id="svTag"></span><p id="svText"></p></div></div>
 <div class="modal" id="mFicha" role="dialog" aria-label="Ficha do aluno"><div class="sheet2"><div class="grab"></div><div id="fichaBox"></div><button class="btn full" data-close style="margin-top:10px;color:var(--mut)">Fechar</button></div></div>
+<div class="modal" id="mRules" role="dialog" aria-label="Regras do Mural"><div class="sheet2"><div class="grab"></div><h2>Regras do Mural</h2><div class="mut sm" style="margin-top:4px">O Mural é da Style Fitness. Leia antes de postar pela primeira vez.</div>
+  <ul class="rules">
+   <li class="y"><i>✓</i><span>Poste sobre <b>treino e academia</b>: seu treino, sua evolução, seus recordes.</span></li>
+   <li class="y"><i>✓</i><span>Roupa de treino (top, shorts, regata) é normal.</span></li>
+   <li class="y"><i>✓</i><span>Academia cheia, tudo bem: pessoas ao fundo podem aparecer. <b>O foco tem que ser você.</b> Se tiver alguém bem em evidência, use "desfocar pessoas ao fundo".</span></li>
+   <li class="n"><i>✕</i><span>Nudez, roupa íntima, biquíni, sunga ou conteúdo sexual.</span></li>
+   <li class="n"><i>✕</i><span>Bebida alcoólica, drogas, ofensas ou piadas sobre o corpo de alguém.</span></li>
+   <li class="n"><i>✕</i><span>Foto em que outro aluno é o destaque sem ele saber, e propaganda ou venda de produtos.</span></li>
+  </ul>
+  <div class="box" style="margin-top:12px"><h4>SE ALGUÉM DESCUMPRIR</h4><p>1ª vez: aviso. 2ª vez: 7 dias sem postar. 3ª vez: sem acesso ao Mural. Se alguém pedir para sair de uma foto, o post é retirado.</p></div>
+  <button class="btn or full" style="margin-top:14px" id="acceptRules">Li e concordo</button></div></div>
+<div class="modal" id="mQR" role="dialog" aria-label="Check-in"><div class="sheet2" style="text-align:center"><div class="grab"></div><h2>Check-in</h2><div class="mut sm" style="margin-top:4px">Aponte a câmera para o QR code da recepção</div>
+  <div class="qr" aria-hidden="true"></div>
+  <button class="btn or full" id="doQR">Simular leitura do QR code</button>
+  <button class="btn full" data-close style="margin-top:8px;color:var(--mut)">Cancelar</button></div></div>
 <div class="modal" id="mShare" role="dialog" aria-label="Compartilhar no Instagram"><div class="sheet2"><div class="grab"></div><h2 style="text-align:center">Compartilhar nos stories</h2><div class="mut sm" style="text-align:center;margin-top:4px">Com a moldura da Style Fitness</div>
   <div class="story" id="story"><div class="st1"><img class="markImg" alt="">STYLE FITNESS</div><div class="st2"><b id="stTitle"></b><span id="stTag"></span><small>@stylefitnessrp · No pain, no gain</small></div></div>
   <button class="btn or full" id="doShare"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Postar no Instagram</button>
   <button class="btn full" data-close style="margin-top:8px;color:var(--mut)">Agora não</button></div></div>
-<div class="modal" id="mPost" role="dialog" aria-label="Novo post"><div class="sheet2"><div class="grab"></div><h2>Novo post</h2><div class="mut sm" style="margin-top:4px">Todo post conta 1 ponto no desafio do mês.</div>
+<div class="modal" id="mPost" role="dialog" aria-label="Novo post"><div class="sheet2"><div class="grab"></div><h2>Novo post</h2><div class="mut sm" style="margin-top:4px">Liberado porque você fez check-in hoje · 1 post por dia</div>
   <button class="addph" id="addPhoto"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span><b>Adicionar foto</b><small>Opcional · da câmera ou da galeria</small></span></button>
+  <button class="tgl" id="blurTgl"><span><b>Desfocar pessoas ao fundo</b><span>Protege quem aparece atrás de você</span></span><span class="sw"></span></button>
   <div class="mut xs" style="margin:16px 0 8px;font-weight:700;letter-spacing:.4px">O QUE VOCÊ QUER MOSTRAR?</div>
   <div class="kinds" id="postKinds"></div>
   <div id="attPrev"></div>
@@ -563,6 +598,7 @@ const DEPTH = {splash:0, boas:1, prof:1, painel:1, mural:1, home:1, treinos:1, b
 const RISK = [['Rafaela Nunes','RN',12,3],['Thiago Moreira','TM',10,5],['Bianca Freitas','BF',9,2],['Eduardo Pires','EP',8,4]];
 const sentWA = new Set();
 const OBQ = [
+ {sec:'Seu objetivo', q:'Qual é a sua idade?', k:'idade', o:[['Menos de 18 anos','alguns recursos ficam bloqueados'],['18 a 25 anos',''],['26 a 35 anos',''],['36 a 50 anos',''],['Mais de 50 anos','']]},
  {sec:'Seu objetivo', q:'Qual é o seu principal objetivo?', k:'obj', o:[['Ganhar massa','hipertrofia'],['Emagrecer','queimar gordura'],['Definir','perder gordura e manter músculo'],['Força','levantar mais peso'],['Saúde e disposição','treinar com constância']]},
  {sec:'Seu objetivo', q:'O que fez você começar a treinar?', k:'motivo', o:[['Saúde','cuidar do corpo'],['Recomendação médica','indicação de um médico'],['Autoestima','me sentir melhor'],['Estética','mudar o corpo'],['Esporte','melhorar o desempenho'],['Aliviar o estresse','cabeça mais leve']]},
  {sec:'Seu objetivo', q:'Há quanto tempo você treina?', k:'exp', o:[['Nunca treinei','vou começar agora'],['Até 3 meses','ainda me adaptando'],['De 3 meses a 1 ano','já conheço o básico'],['De 1 a 2 anos','treino com frequência'],['Mais de 2 anos','experiente']]},
@@ -580,8 +616,9 @@ const OBQ = [
 ];
 const SECS = ['Seu objetivo','Sua rotina','Sua saúde'];
 let obStep = 0, onboarded = false;
-const obAns = {obj:'Ganhar massa',motivo:'Autoestima',exp:'De 1 a 2 anos',acomp:'Sim, na academia',dias:'5 dias',tempo:'1 hora',hora:'Noite',ativ:'Fico muito sentado',sono:'De 6 a 8 horas',dor:['Nenhuma'],cirurgia:'Não',coracao:'Não',sintomas:'Não',remedio:'Não'};
+const obAns = {idade:'26 a 35 anos',obj:'Ganhar massa',motivo:'Autoestima',exp:'De 1 a 2 anos',acomp:'Sim, na academia',dias:'5 dias',tempo:'1 hora',hora:'Noite',ativ:'Fico muito sentado',sono:'De 6 a 8 horas',dor:['Nenhuma'],cirurgia:'Não',coracao:'Não',sintomas:'Não',remedio:'Não'};
 let multiSel = [];
+const isMinor = () => obAns.idade==='Menos de 18 anos';
 const needMed = a => a.coracao==='Sim' || a.sintomas==='Sim' || a.cirurgia==='Sim';
 const dores = a => (Array.isArray(a.dor)?a.dor:[a.dor]).filter(x=>x && x!=='Nenhuma' && x!=='Não');
 function renderOb(){
@@ -599,6 +636,7 @@ function renderOb(){
     box.innerHTML = `<div class="ready" style="margin-top:20px"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div></div>
       <div class="fq"><div><span>Objetivo</span><b>${obAns.obj}</b></div><div><span>Experiência</span><b>${obAns.exp}</b></div><div><span>Frequência</span><b>${obAns.dias} · ${obAns.tempo}</b></div><div><span>Horário</span><b>${obAns.hora}</b></div></div>
       ${d.length?`<div class="alert" style="background:#3A2412;border-color:#5A3618;color:#FED7AA"><span>Seu treino vai evitar sobrecarga em: <b>${d.join(', ').toLowerCase()}</b>. Avise o professor no salão.</span></div>`:''}
+      ${isMinor()?`<div class="alert" style="background:#1C2433;border-color:#2B3B55;color:#BFDBFE"><span><b>Você tem menos de 18 anos.</b> Treinos, vídeos, desafio e evolução funcionam normalmente. O Mural e os stories ficam desligados para a sua segurança.</span></div>`:''}
       ${med?`<div class="alert"><span><b>Recomendamos uma liberação médica antes de começar.</b> Pelas suas respostas sobre saúde, é importante conversar com um médico. O professor também vai te orientar.</span></div>`:''}
       <label style="display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px;margin-top:14px;font-size:13.5px;color:#D4D4D8;line-height:1.45"><input type="checkbox" id="consent" style="width:22px;height:22px;accent-color:#EB8734;flex:none;margin-top:1px">Autorizo os professores da Style Fitness a ver minhas respostas, inclusive sobre saúde, dores e lesões, para me orientar no treino.</label>
       <button class="btn or full" id="obDone" style="margin-top:14px">Ver meu treino</button>`;
@@ -640,7 +678,7 @@ function openFicha(i){ const f=aluno(i), a=f.a, d=dores(a);
   $('fichaBox').innerHTML = `<div style="display:flex;align-items:center;gap:12px"><span style="width:56px;height:56px;border-radius:50%;background:var(--brown);color:var(--or);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none">${f.ini}</span><div><h2>${f.n}</h2><span class="mut sm">Último treino: ${f.last} · ${f.freq} treinos no mês</span></div></div>`
    + (needMed(a) ? `<div class="alert"><span><b>Atenção médica.</b> ${[a.coracao==='Sim'?'coração ou pressão alta':'' ,a.sintomas==='Sim'?'dor no peito, tontura ou falta de ar no esforço':'',a.cirurgia==='Sim'?'cirurgia nos últimos 12 meses':''].filter(Boolean).join('; ')}. Pedir liberação médica e começar com intensidade leve.</span></div>` : '')
    + (d.length ? `<div class="alert" style="background:#3A2412;border-color:#5A3618;color:#FED7AA"><span><b>Dor ou lesão: ${d.join(', ').toLowerCase()}.</b> Cuidado na escolha de exercícios e cargas.</span></div>` : '')
-   + `<h4 class="fh">OBJETIVO</h4><div class="fq" style="margin-top:6px"><div><span>Objetivo</span><b>${a.obj}</b></div><div><span>Por que começou</span><b>${a.motivo}</b></div><div><span>Experiência</span><b>${a.exp}</b></div><div><span>Já teve professor</span><b>${a.acomp}</b></div></div>`
+   + `<h4 class="fh">OBJETIVO</h4><div class="fq" style="margin-top:6px"><div><span>Idade</span><b>${a.idade||'26 a 35 anos'}</b></div><div><span>Objetivo</span><b>${a.obj}</b></div><div><span>Por que começou</span><b>${a.motivo}</b></div><div><span>Experiência</span><b>${a.exp}</b></div><div><span>Já teve professor</span><b>${a.acomp}</b></div></div>`
    + `<h4 class="fh">ROTINA</h4><div class="fq" style="margin-top:6px"><div><span>Dias por semana</span><b>${a.dias}</b></div><div><span>Tempo por treino</span><b>${a.tempo}</b></div><div><span>Horário</span><b>${a.hora}</b></div><div><span>Dia a dia</span><b>${a.ativ}</b></div><div><span>Sono</span><b>${a.sono}</b></div><div><span>Remédio contínuo</span><b>${a.remedio}</b></div></div>`
    + `<h4 class="fh">EVOLUÇÃO</h4><div class="fq" style="margin-top:6px"><div><span>Treinos no mês</span><b>${f.freq}</b></div><div><span>Recorde recente</span><b>${f.rec}</b></div></div>`;
   $('mFicha').classList.add('on'); }
@@ -672,7 +710,7 @@ const KINDS = {
  ranking:{t:'Minha posição no desafio',d:'Mostra seu lugar no ranking do mês',ai:'5º',ab:'5º lugar no desafio de novembro',as:'14 treinos no mês',badge:'DESAFIO',cap:'Subindo no ranking!'},
  livre:{t:'Só foto e legenda',d:'Post livre, sem informação do treino',ai:'',ab:'',as:'',badge:'POST',cap:''}
 };
-let postKind='treino', postPhoto=false;
+let postKind='treino', postPhoto=false, rulesOk=false, postedToday=false, blurOn=true;
 function renderComposer(){
   $('postKinds').innerHTML = Object.entries(KINDS).map(([k,v])=>`<button class="kind${k===postKind?' on':''}" data-kind="${k}"><span class="kr"></span><span><b>${v.t}</b><span>${v.d}</span></span></button>`).join('');
   const K=KINDS[postKind];
@@ -740,7 +778,7 @@ function render(){
   $('podium').innerHTML = P.map((r,k)=>`<div class="pd ${cls[k]}"><div class="ini">${r[1]}</div><div class="base"><b>${pos[k]}º</b><span>${r[0].split(' ')[0]} · ${r[2]}</span></div></div>`).join('');
   $('myPos').textContent = `${myI+1}º lugar · ${me[2]} treinos`;
   const third = R[2][2]; $('myGap').textContent = myI<3 ? 'Você está no pódio! Continue assim.' : `Faltam ${third-me[2]+1} treinos para passar o 3º lugar.`;
-  $('checkin').textContent = checked ? 'Check-in feito hoje' : 'Fiz check-in hoje'; $('checkin').style.opacity = checked ? .6 : 1;
+  $('checkin').textContent = checked ? 'Check-in feito hoje' : 'Fazer check-in (QR da recepção)'; $('checkin').style.opacity = checked ? .6 : 1;
   $('rank').innerHTML = R.map((r,k)=>`<div class="rk${r[3]?' me':''}"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
   const days=[['Seg',212],['Ter',198],['Qua',176],['Qui',169],['Sex',151],['Sáb',88],['Dom',52]], mx=212;
   $('bars').innerHTML = days.map(([d,n],i)=>`<div><span style="color:var(--ink);font-weight:600">${n}</span><i class="${n<100?'lo':''}" style="height:${Math.round(n/mx*80)}%;animation-delay:${i*0.05}s"></i>${d}</div>`).join('');
@@ -748,6 +786,11 @@ function render(){
   $('msgPrev').textContent = 'Oi, Rafaela! Aqui é a Prof. Gabriela, da Style Fitness. Sentimos sua falta nos treinos! Seu treino desta semana já está no app. Bora voltar? Qualquer coisa, me chama.';
   $('topList').innerHTML = RANK.slice(0,3).map((r,k)=>`<div class="rk"><span class="pos">${k+1}</span><span class="ini">${r[1]}</span><span class="nm">${r[0]}</span><span class="pt">${r[2]}<small>treinos</small></span></div>`).join('');
   $('fichaLine').textContent = onboarded ? `Seu treino: ${obAns.obj} · ${obAns.exp} · ${obAns.dias}` : 'Seu treino: Ganhar massa · Intermediário · 5 dias';
+  const minor = isMinor();
+  $('muralLock').innerHTML = minor ? `<div class="lockc"><div class="li"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#A1A1AA" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h2>Mural indisponível</h2><p class="mut" style="margin:8px 0 0;font-size:14.5px">Para alunos com menos de 18 anos, o Mural e os stories ficam desligados. Treinos, vídeos, desafio e evolução funcionam normalmente.</p></div>` : '';
+  ['stories','feed','checkBar'].forEach(id=>$(id).style.display = minor ? 'none' : '');
+  $('newPost').style.display = minor ? 'none' : '';
+  $('checkBar').innerHTML = checked ? `<div class="cbar ok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6EE7A0" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><div><b>Check-in feito hoje</b><span>${postedToday?'Você já postou hoje. Volte amanhã!':'Você pode postar 1 vez hoje.'}</span></div></div>` : `<div class="cbar"><div><b>Faça check-in para postar</b><span>Só posta quem está treinando hoje</span></div><button class="postbtn" id="openQR" style="background:var(--card2);color:var(--ink)">Check-in</button></div>`;
   $('stories').innerHTML = `<div class="sto"><button class="ring add" id="addStory" aria-label="Postar story"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EB8734" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>Seu story</div>` + STORIES.map((st,i)=>`<div class="sto${seen.has(st.id)?' seen':''}"><button class="ring" data-story="${i}" aria-label="Ver stories de ${st.who}">${st.av?`<img src="${IM[st.av]}" alt="">`:`<span>${st.ini}</span>`}</button>${st.who.replace('Prof. ','').split(' ')[0]}<small>${st.role}</small></div>`).join('');
   $('fichas').innerHTML = ALUNOS.slice(0,4).map((x0,i)=>{const x=aluno(i);return `<button class="row" data-ficha="${i}"><span style="width:42px;height:42px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;flex:none">${x.ini}</span><span class="gr"><b>${x.n}</b><span>${x.a.obj} · ${x.a.dias} · ${dores(x.a).length?'dor: '+dores(x.a).join(', ').toLowerCase():'sem dores'}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`}).join('');
   renderProf();
@@ -790,22 +833,26 @@ document.addEventListener('click', ev => {
   if (b.id === 'profDica'){ STORIES[0].items.unshift({img:'agacha',time:'agora',tag:'DICA DO DIA',text:'Bom dia, pessoal! Hoje é dia de perna: aqueçam bem o joelho antes do agachamento.'}); seen.delete('g'); toast('Dica do dia publicada nos stories'); return; }
   if (b.id === 'enterProf'){ go('prof'); return; }
   if (d.story !== undefined){ openStory(+d.story); return; }
-  if (b.id === 'addStory'){ toast('Aqui o aluno grava ou escolhe um vídeo de até 30 s'); return; }
+  if (b.id === 'addStory'){ if(!checked){ toast('Faça check-in na academia para postar'); $('mQR').classList.add('on'); return; } toast('Aqui o aluno grava um vídeo de até 30 s · até 3 stories por dia'); return; }
   if (b.id === 'obDone'){ if(!$('consent').checked){ toast('Marque a autorização para continuar'); return; } go('home'); return; }
   if (d.ficha !== undefined){ openFicha(+d.ficha); return; }
   if (d.rx){ const [id,k]=d.rx.split('|'); myRx[id] = myRx[id]===k ? '' : k; render(); return; }
   if (d.share){ shareId=d.share; const p=POSTS.find(x=>x.id===d.share); $('story').style.backgroundImage = p.img?`url(${IM[p.img]})`:'linear-gradient(135deg,#3A2412,#0A0A0B)'; $('stTitle').textContent=p.st; $('stTag').textContent=p.stt; $('mShare').classList.add('on'); return; }
   if (d.close !== undefined){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); return; }
   if (b.id === 'doShare'){ $('mShare').classList.remove('on'); toast('Abrindo o Instagram com a moldura (simulado na demo)'); return; }
-  if (b.id === 'newPost'){ postKind='treino'; postPhoto=false; $('capIn').value=KINDS.treino.cap; renderComposer(); $('mPost').classList.add('on'); return; }
+  if (b.id === 'newPost'){ if(isMinor()) return; if(!checked){ toast('Faça check-in na academia para postar'); $('mQR').classList.add('on'); return; } if(postedToday){ toast('Você já postou hoje. Volte amanhã!'); return; } if(!rulesOk){ $('mRules').classList.add('on'); return; } postKind='treino'; postPhoto=false; $('capIn').value=KINDS.treino.cap; renderComposer(); $('blurTgl').classList.toggle('on',blurOn); $('mPost').classList.add('on'); return; }
+  if (b.id === 'acceptRules'){ rulesOk=true; $('mRules').classList.remove('on'); postKind='treino'; postPhoto=false; $('capIn').value=KINDS.treino.cap; renderComposer(); $('blurTgl').classList.toggle('on',blurOn); $('mPost').classList.add('on'); return; }
+  if (b.id === 'openQR'){ $('mQR').classList.add('on'); return; }
+  if (b.id === 'doQR'){ $('mQR').classList.remove('on'); if(!checked){ checked=true; toast('Check-in feito! +1 ponto no desafio'); } render(); return; }
+  if (b.id === 'blurTgl'){ blurOn=!blurOn; b.classList.toggle('on',blurOn); return; }
   if (d.kind){ const old=KINDS[postKind].cap; postKind=d.kind; if(!$('capIn').value.trim() || $('capIn').value===old) $('capIn').value=KINDS[postKind].cap; renderComposer(); return; }
   if (b.id === 'addPhoto'){ postPhoto=!postPhoto; if(postPhoto) toast('No app, abre a câmera ou a galeria'); renderComposer(); return; }
   if (b.id === 'publish'){ const K=KINDS[postKind]; const txt=($('capIn').value.trim()||'Treino feito!').replace(/[<>&]/g,''); if(postKind==='livre' && !postPhoto && !$('capIn').value.trim()){ toast('Escreva uma legenda ou adicione uma foto'); return; }
-    POSTS.unshift({id:'n'+Date.now(),who:'Lucas (você)',ini:'L',time:'agora',img:null,ph:postPhoto,badge:K.badge,att:K.ab?{ai:K.ai,ab:K.ab,as:K.as}:null,text:txt,tags:['+1 ponto no desafio'],rx:{f:0,m:0,c:0},st:K.ab||'Treino feito',stt:K.badge});
-    if(!checked) checked=true; $('mPost').classList.remove('on'); toast('Post publicado! +1 ponto no desafio'); render(); return; }
+    POSTS.unshift({id:'n'+Date.now(),who:'Lucas (você)',ini:'L',time:'agora',img:null,ph:postPhoto,badge:K.badge,att:K.ab?{ai:K.ai,ab:K.ab,as:K.as}:null,text:txt,tags:blurOn?['Fundo desfocado']:[],rx:{f:0,m:0,c:0},st:K.ab||'Treino feito',stt:K.badge});
+    postedToday=true; $('mPost').classList.remove('on'); toast('Post publicado no Mural'); render(); return; }
   if (d.more !== undefined){ toast('Denunciar ou ocultar: os professores moderam o Mural'); return; }
   if (b.id === 'applyUp'){ applied[cur] = true; toast('Carga atualizada no treino de hoje'); render(); return; }
-  if (b.id === 'checkin'){ if(!checked){ checked = true; toast('Check-in feito! +1 ponto no desafio'); render(); } return; }
+  if (b.id === 'checkin'){ if(!checked) $('mQR').classList.add('on'); return; }
   if (d.go) go(d.go);
   else if (d.back !== undefined) back();
   else if (d.tr){ curTr = d.tr; go('treino'); }
