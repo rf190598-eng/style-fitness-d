@@ -322,6 +322,20 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .tgl b{display:block;font-size:14.5px}.tgl span{font-size:12.5px;color:var(--mut)}
 .sw{width:46px;height:28px;border-radius:999px;background:#3F3F46;position:relative;flex:none;transition:background .2s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
 .tgl.on .sw{background:var(--or)}.tgl.on .sw::after{transform:translateX(18px)}
+.obo.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.obo.grid button{justify-content:center;flex-direction:column;gap:2px}
+.pay{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.pay .pr{display:flex;align-items:center;gap:12px}
+.pay .pi{width:48px;height:48px;border-radius:14px;background:var(--brown);color:var(--or);display:grid;place-items:center;flex:none;font-family:Oswald,sans-serif;text-align:center;line-height:1}
+.pay .pi b{font-size:20px;display:block}.pay .pi small{font-size:10px}
+.pay .st{margin-left:auto;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:#14261B;color:#6EE7A0}
+.pay .st.warn{background:#3A2412;color:var(--or)}
+.push{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-140%);width:calc(100% - 20px);max-width:460px;background:rgba(38,38,44,.96);backdrop-filter:blur(16px);border-radius:20px;padding:12px 14px;display:flex;gap:12px;z-index:60;box-shadow:0 14px 40px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.22,.8,.2,1)}
+.push.on{transform:translate(-50%,0)}
+.push img{width:38px;height:38px;border-radius:10px;flex:none}
+.push .ptt{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.push b{display:block;font-size:14.5px;margin:2px 0}.push p{margin:0;font-size:14px;color:#E4E4E7;line-height:1.4}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.msgs div{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:13.5px;color:#E4E4E7;line-height:1.45}.msgs div b{color:var(--or);font-size:12px;display:block;margin-bottom:2px}
 .goal{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
 </style>
 </head>
@@ -356,6 +370,8 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="tip2"><img class="faceG" alt="Prof. Gabriela"><div><b>Prof. Gabriela</b><p>Antes de subir a carga, garanta a técnica. Assista o vídeo do exercício em casa e chegue sabendo o movimento.</p></div></div>
   <div class="sec"><h2>Seu mês</h2><button class="lk" data-go="evolucao">Evolução</button></div>
   <div class="stats"><div class="st"><b>14</b><span>treinos feitos</span></div><div class="st"><b>3</b><span>semanas seguidas</span></div><div class="st"><b><em>+25%</em></b><span>carga no supino</span></div></div>
+  <div class="sec"><h2>Mensalidade</h2><button class="lk" id="showPush">Ver lembrete</button></div>
+  <div class="pay" id="payCard"></div>
   <div class="sec"><h2>Desafio do mês</h2><button class="lk" data-go="desafio">Ver ranking</button></div>
   <button class="chal" data-go="desafio"><span class="tro"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="2.2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span><b id="chalTitle"></b><span id="chalSub"></span></span></button>
   <div class="sec"><h2>Seus professores</h2></div>
@@ -447,6 +463,9 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="sec"><h2>Alunos sumidos</h2><span class="mut sm">chame antes que cancelem</span></div>
   <div class="list" id="riskList"></div>
   <div class="box"><h4>MENSAGEM PRONTA</h4><div class="msgp" id="msgPrev"></div></div>
+  <div class="sec"><h2>Mensalidades</h2><span class="mut sm">lembretes automáticos</span></div>
+  <div class="kpis"><div class="kp"><span>Vencem hoje</span><b>4</b><small>lembrete enviado</small></div><div class="kp"><span>Vencem nesta semana</span><b>17</b><small>lembrete 3 dias antes</small></div><div class="kp"><span>Em atraso</span><b style="color:#F87171">6</b><small style="color:#F87171">lembrete gentil enviado</small></div><div class="kp"><span>Pagas em dia no mês</span><b>91%</b><small>+7% com os lembretes</small></div></div>
+  <div class="list" id="dueList" style="margin-top:10px"></div>
   <div class="sec"><h2>Fichas dos alunos</h2><span class="mut sm">respostas do cadastro</span></div>
   <div class="list" id="fichas"></div>
   <div class="sec"><h2>Mais engajados</h2><span class="mut sm">desafio do mês</span></div>
@@ -522,6 +541,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <button class="btn or full" style="margin-top:12px" id="publish">Publicar no Mural</button>
   <button class="btn full" data-close style="margin-top:8px;color:var(--mut)">Cancelar</button></div></div>
 <div class="timer" id="timer" role="timer" aria-live="polite"><div class="tt"><span id="tLabel">Descanso</span><b id="tTime">1:30</b><div class="tb"><div id="tBar"></div></div></div><button id="tPlus" aria-label="Mais 15 segundos">+15s</button><button class="sk" id="tSkip">Pular</button></div>
+<div class="push" id="push" role="status"><img class="markImg" alt=""><div style="flex:1"><div class="ptt"><span>STYLE FITNESS</span><span>agora</span></div><b id="pushT"></b><p id="pushP"></p></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -612,11 +632,13 @@ const OBQ = [
  {sec:'Sua saúde', q:'Fez alguma cirurgia nos últimos 12 meses?', k:'cirurgia', o:[['Não',''],['Sim','o professor vai conversar com você']]},
  {sec:'Sua saúde', q:'Algum médico já disse que você tem problema no coração ou pressão alta?', k:'coracao', o:[['Não',''],['Sim','']]},
  {sec:'Sua saúde', q:'Sente dor no peito, tontura ou falta de ar quando faz esforço?', k:'sintomas', o:[['Não',''],['Sim','']]},
- {sec:'Sua saúde', q:'Usa algum medicamento de uso contínuo?', k:'remedio', o:[['Não',''],['Sim','']]}
+ {sec:'Sua saúde', q:'Usa algum medicamento de uso contínuo?', k:'remedio', o:[['Não',''],['Sim','']]},
+ {sec:'Mensalidade', q:'Qual é o dia de vencimento da sua mensalidade?', sub:'O app te lembra antes de vencer, para você não ser pego de surpresa na roleta.', k:'venc', grid:true, o:[['Dia 1',''],['Dia 5',''],['Dia 10',''],['Dia 15',''],['Dia 20',''],['Dia 25',''],['Dia 28',''],['Não sei','a recepção informa']]},
+ {sec:'Mensalidade', q:'Como você costuma pagar?', k:'pag', o:[['Pix','QR code na recepção'],['Cartão de crédito','na maquininha'],['Cartão de débito','na maquininha'],['Dinheiro','na recepção']]}
 ];
-const SECS = ['Seu objetivo','Sua rotina','Sua saúde'];
+const SECS = ['Seu objetivo','Sua rotina','Sua saúde','Mensalidade'];
 let obStep = 0, onboarded = false;
-const obAns = {idade:'26 a 35 anos',obj:'Ganhar massa',motivo:'Autoestima',exp:'De 1 a 2 anos',acomp:'Sim, na academia',dias:'5 dias',tempo:'1 hora',hora:'Noite',ativ:'Fico muito sentado',sono:'De 6 a 8 horas',dor:['Nenhuma'],cirurgia:'Não',coracao:'Não',sintomas:'Não',remedio:'Não'};
+const obAns = {idade:'26 a 35 anos',obj:'Ganhar massa',motivo:'Autoestima',exp:'De 1 a 2 anos',acomp:'Sim, na academia',dias:'5 dias',tempo:'1 hora',hora:'Noite',ativ:'Fico muito sentado',sono:'De 6 a 8 horas',dor:['Nenhuma'],cirurgia:'Não',coracao:'Não',sintomas:'Não',remedio:'Não',venc:'Dia 1',pag:'Pix'};
 let multiSel = [];
 const isMinor = () => obAns.idade==='Menos de 18 anos';
 const needMed = a => a.coracao==='Sim' || a.sintomas==='Sim' || a.cirurgia==='Sim';
@@ -628,7 +650,7 @@ function renderOb(){
     box.innerHTML = `<div class="obp">${SECS.map((s,i)=>`<i class="${i<si?'on':''}" style="${i===si?`background:linear-gradient(90deg,var(--or) ${pos/inSec.length*100}%,var(--line) 0)`:''}"></i>`).join('')}</div>
       <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge">${Q.sec.toUpperCase()}</span><span class="mut xs">${obStep+1} de ${OBQ.length}</span></div>
       <div class="obq" style="margin-top:12px">${Q.q}</div><div class="mut sm">${Q.sub || (Q.sec==='Sua saúde' ? 'Suas respostas ficam só com os professores da academia.' : 'Os professores usam isso para orientar seu treino.')}</div>
-      <div class="obo stg">${Q.o.map(o=>`<button data-ob="${Q.k}|${o[0]}" class="${Q.multi && multiSel.includes(o[0])?'on':''}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>
+      <div class="obo stg${Q.grid?' grid':''}">${Q.o.map(o=>`<button data-ob="${Q.k}|${o[0]}" class="${Q.multi && multiSel.includes(o[0])?'on':''}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>
       ${Q.multi?`<button class="btn or full" id="obNext" style="margin-top:16px">Continuar</button>`:''}
       ${obStep>0?`<button class="btn full" id="obBack" style="margin-top:8px;color:var(--mut)">Voltar</button>`:''}`;
   } else {
@@ -679,7 +701,7 @@ function openFicha(i){ const f=aluno(i), a=f.a, d=dores(a);
    + (needMed(a) ? `<div class="alert"><span><b>Atenção médica.</b> ${[a.coracao==='Sim'?'coração ou pressão alta':'' ,a.sintomas==='Sim'?'dor no peito, tontura ou falta de ar no esforço':'',a.cirurgia==='Sim'?'cirurgia nos últimos 12 meses':''].filter(Boolean).join('; ')}. Pedir liberação médica e começar com intensidade leve.</span></div>` : '')
    + (d.length ? `<div class="alert" style="background:#3A2412;border-color:#5A3618;color:#FED7AA"><span><b>Dor ou lesão: ${d.join(', ').toLowerCase()}.</b> Cuidado na escolha de exercícios e cargas.</span></div>` : '')
    + `<h4 class="fh">OBJETIVO</h4><div class="fq" style="margin-top:6px"><div><span>Idade</span><b>${a.idade||'26 a 35 anos'}</b></div><div><span>Objetivo</span><b>${a.obj}</b></div><div><span>Por que começou</span><b>${a.motivo}</b></div><div><span>Experiência</span><b>${a.exp}</b></div><div><span>Já teve professor</span><b>${a.acomp}</b></div></div>`
-   + `<h4 class="fh">ROTINA</h4><div class="fq" style="margin-top:6px"><div><span>Dias por semana</span><b>${a.dias}</b></div><div><span>Tempo por treino</span><b>${a.tempo}</b></div><div><span>Horário</span><b>${a.hora}</b></div><div><span>Dia a dia</span><b>${a.ativ}</b></div><div><span>Sono</span><b>${a.sono}</b></div><div><span>Remédio contínuo</span><b>${a.remedio}</b></div></div>`
+   + `<h4 class="fh">ROTINA</h4><div class="fq" style="margin-top:6px"><div><span>Dias por semana</span><b>${a.dias}</b></div><div><span>Tempo por treino</span><b>${a.tempo}</b></div><div><span>Horário</span><b>${a.hora}</b></div><div><span>Dia a dia</span><b>${a.ativ}</b></div><div><span>Sono</span><b>${a.sono}</b></div><div><span>Remédio contínuo</span><b>${a.remedio}</b></div><div><span>Vencimento</span><b>${a.venc||'Dia 10'}</b></div><div><span>Pagamento</span><b>${a.pag||'Pix'}</b></div></div>`
    + `<h4 class="fh">EVOLUÇÃO</h4><div class="fq" style="margin-top:6px"><div><span>Treinos no mês</span><b>${f.freq}</b></div><div><span>Recorde recente</span><b>${f.rec}</b></div></div>`;
   $('mFicha').classList.add('on'); }
 function renderProf(){
@@ -710,6 +732,14 @@ const KINDS = {
  ranking:{t:'Minha posição no desafio',d:'Mostra seu lugar no ranking do mês',ai:'5º',ab:'5º lugar no desafio de novembro',as:'14 treinos no mês',badge:'DESAFIO',cap:'Subindo no ranking!'},
  livre:{t:'Só foto e legenda',d:'Post livre, sem informação do treino',ai:'',ab:'',as:'',badge:'POST',cap:''}
 };
+const DUE = [['Bianca Freitas','BF','vence hoje','Pix'],['Carlos Henrique','CH','vence amanhã','Cartão'],['Eduardo Pires','EP','3 dias em atraso','Dinheiro']];
+const paidSet = new Set();
+function dueInfo(){ const v=obAns.venc; if(!v || v==='Não sei') return null; const d=parseInt(v.replace(/\D/g,'')); const today=new Date(2026,10,28); let due=new Date(2026,10,d); if(due<today) due=new Date(2026,11,d); const days=Math.round((due-today)/86400000); return {d, days, label: due.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}; }
+function pushMsg(){ const i=dueInfo(); if(!i) return ['Mensalidade','Confirme o dia de vencimento com a recepção e o app passa a te lembrar.'];
+  const quando = i.days===0?'vence hoje':i.days===1?'vence amanhã':`vence em ${i.days} dias, no dia ${i.label}`;
+  return [`Oi, Lucas! Sua mensalidade ${quando}.`, `Para você seguir treinando sem nenhum transtorno na roleta, é só pagar na recepção ou por ${obAns.pag==='Pix'?'Pix':'cartão ou Pix'}. Bom treino!`]; }
+let pushT;
+function showPush(){ const [t,p]=pushMsg(); $('pushT').textContent=t; $('pushP').textContent=p; $('push').classList.add('on'); clearTimeout(pushT); pushT=setTimeout(()=>$('push').classList.remove('on'),5200); }
 let postKind='treino', postPhoto=false, rulesOk=false, postedToday=false, blurOn=true;
 function renderComposer(){
   $('postKinds').innerHTML = Object.entries(KINDS).map(([k,v])=>`<button class="kind${k===postKind?' on':''}" data-kind="${k}"><span class="kr"></span><span><b>${v.t}</b><span>${v.d}</span></span></button>`).join('');
@@ -794,6 +824,8 @@ function render(){
   $('stories').innerHTML = `<div class="sto"><button class="ring add" id="addStory" aria-label="Postar story"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#EB8734" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>Seu story</div>` + STORIES.map((st,i)=>`<div class="sto${seen.has(st.id)?' seen':''}"><button class="ring" data-story="${i}" aria-label="Ver stories de ${st.who}">${st.av?`<img src="${IM[st.av]}" alt="">`:`<span>${st.ini}</span>`}</button>${st.who.replace('Prof. ','').split(' ')[0]}<small>${st.role}</small></div>`).join('');
   $('fichas').innerHTML = ALUNOS.slice(0,4).map((x0,i)=>{const x=aluno(i);return `<button class="row" data-ficha="${i}"><span style="width:42px;height:42px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:700;flex:none">${x.ini}</span><span class="gr"><b>${x.n}</b><span>${x.a.obj} · ${x.a.dias} · ${dores(x.a).length?'dor: '+dores(x.a).join(', ').toLowerCase():'sem dores'}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`}).join('');
   renderProf();
+  { const i=dueInfo(); $('payCard').innerHTML = i ? `<div class="pr"><span class="pi"><b>${String(i.d).padStart(2,'0')}</b><small>todo mês</small></span><div><b style="font-size:15px">Vence dia ${i.d}</b><div class="mut sm">Próximo: ${i.label} · ${i.days===0?'hoje':i.days===1?'amanhã':'em '+i.days+' dias'} · ${obAns.pag}</div></div><span class="st${i.days<=3?' warn':''}">${i.days<=3?'Vence logo':'Em dia'}</span></div><div class="msgs"><div><b>VOCÊ RECEBE UM LEMBRETE</b>3 dias antes, 1 dia antes e no dia do vencimento. Sem cobrança chata, só para você não ser pego de surpresa na roleta.</div></div>` : `<div class="pr"><span class="pi"><b>?</b></span><div><b style="font-size:15px">Vencimento não informado</b><div class="mut sm">Confirme na recepção para receber os lembretes.</div></div></div>`; }
+  $('dueList').innerHTML = DUE.map(r=>`<div class="risk"><span class="ini" style="${r[2].includes('atraso')?'':'background:#3A2412;color:var(--or)'}">${r[1]}</span><div class="gr"><b>${r[0]}</b><span style="${r[2].includes('atraso')?'':'color:var(--or)'}">${r[2]} · ${r[3]}</span></div><button class="wa${paidSet.has(r[0])?' sent':''}" data-paid="${r[0]}">${paidSet.has(r[0])?'Pago':'Marcar pago'}</button></div>`).join('');
   $('feed').innerHTML = POSTS.map(p=>`<article class="post${p.off?' off':''}"><div class="ph"><span class="ini">${p.ini==='mark'?`<img src="${IM.mark}" alt="">`:p.ini}</span><span class="who"><b>${p.who}</b><span>${p.time}</span></span><span class="badge${p.off?' gold':''}">${p.badge}</span><button class="more" data-more aria-label="Opções do post"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>${p.img?`<img class="pimg" src="${IM[p.img]}" alt="Foto do post de ${p.who}">`:''}${p.ph?`<div class="pimg" style="display:grid;place-items:center;background:linear-gradient(145deg,#2a1b10,#141416);color:var(--mut);font-size:14px;text-align:center">Aqui aparece a sua foto</div>`:''}${p.att?`<div class="att patt"><span class="ai">${p.att.ai}</span><span><b>${p.att.ab}</b><span>${p.att.as}</span></span></div>`:''}<div class="ptext">${p.text}</div><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="pact">${[['f','🔥'],['m','💪'],['c','👏']].map(([k,e])=>{const on=(myRx[p.id]||'')===k;return `<button class="rx${on?' on':''}" data-rx="${p.id}|${k}" aria-label="Reagir">${e} ${p.rx[k]+(on?1:0)}</button>`}).join('')}<button class="share" data-share="${p.id}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>Stories</button></div></article>`).join('');
   $('evChips').innerHTML = EV.map((x,i)=>`<button class="chip${i===evSel?' on':''}" data-ev="${i}">${x[0]}</button>`).join('');
   const v = EV[evSel][1], f = v[0], l = v[v.length-1];
@@ -834,8 +866,10 @@ document.addEventListener('click', ev => {
   if (b.id === 'enterProf'){ go('prof'); return; }
   if (d.story !== undefined){ openStory(+d.story); return; }
   if (b.id === 'addStory'){ if(!checked){ toast('Faça check-in na academia para postar'); $('mQR').classList.add('on'); return; } toast('Aqui o aluno grava um vídeo de até 30 s · até 3 stories por dia'); return; }
-  if (b.id === 'obDone'){ if(!$('consent').checked){ toast('Marque a autorização para continuar'); return; } go('home'); return; }
+  if (b.id === 'obDone'){ if(!$('consent').checked){ toast('Marque a autorização para continuar'); return; } go('home'); setTimeout(showPush,1400); return; }
   if (d.ficha !== undefined){ openFicha(+d.ficha); return; }
+  if (b.id === 'showPush'){ showPush(); return; }
+  if (d.paid){ paidSet.add(d.paid); toast('Pagamento registrado'); render(); return; }
   if (d.rx){ const [id,k]=d.rx.split('|'); myRx[id] = myRx[id]===k ? '' : k; render(); return; }
   if (d.share){ shareId=d.share; const p=POSTS.find(x=>x.id===d.share); $('story').style.backgroundImage = p.img?`url(${IM[p.img]})`:'linear-gradient(135deg,#3A2412,#0A0A0B)'; $('stTitle').textContent=p.st; $('stTag').textContent=p.stt; $('mShare').classList.add('on'); return; }
   if (d.close !== undefined){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on')); return; }
