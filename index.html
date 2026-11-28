@@ -521,9 +521,9 @@ const DEPTH = {splash:0, boas:1, painel:1, mural:1, home:1, treinos:1, bibliotec
 const RISK = [['Rafaela Nunes','RN',12,3],['Thiago Moreira','TM',10,5],['Bianca Freitas','BF',9,2],['Eduardo Pires','EP',8,4]];
 const sentWA = new Set();
 const OBQ = [
- ['Qual é o seu objetivo?','obj',[['Ganhar massa','hipertrofia'],['Emagrecer','queimar gordura'],['Definir','perder gordura e manter músculo'],['Saúde e disposição','treinar com constância']]],
- ['Quanto tempo você treina?','exp',[['Estou começando','menos de 6 meses'],['Intermediário','de 6 meses a 2 anos'],['Avançado','mais de 2 anos']]],
- ['Quantos dias por semana?','dias',[['3 dias','divisão ABC'],['4 dias','divisão ABCD'],['5 dias','divisão ABCDE']]]
+ ['Qual é o seu objetivo?','obj',[['Ganhar massa','hipertrofia'],['Emagrecer','queimar gordura'],['Definir','perder gordura e manter músculo'],['Saúde e disposição','treinar com constância'],['Força','levantar mais peso']]],
+ ['Há quanto tempo você treina?','exp',[['Nunca treinei','vou começar agora'],['Até 3 meses','ainda me adaptando'],['De 3 meses a 1 ano','já conheço o básico'],['De 1 a 2 anos','treino com frequência'],['Mais de 2 anos','experiente']]],
+ ['Quantos dias por semana você quer treinar?','dias',[['2 dias','corpo inteiro nos dois dias'],['3 dias','divisão ABC'],['4 dias','divisão ABCD'],['5 dias','divisão ABCDE'],['6 dias','segunda a sábado · ABC duas vezes']]]
 ];
 let obStep = 0, onboarded = false; const obAns = {};
 function renderOb(){
@@ -531,7 +531,7 @@ function renderOb(){
   if (obStep < OBQ.length){ const [q,k,opts]=OBQ[obStep];
     box.innerHTML = `<div class="obp">${OBQ.map((_,i)=>`<i class="${i<=obStep?'on':''}"></i>`).join('')}</div><div class="mut sm">Pergunta ${obStep+1} de 3</div><div class="obq">${q}</div><div class="mut sm">Os professores da Style Fitness criaram um treino para cada perfil.</div><div class="obo stg">${opts.map(o=>`<button data-ob="${k}|${o[0]}">${o[0]}<span>${o[1]}</span></button>`).join('')}</div>`;
   } else {
-    box.innerHTML = `<div class="ready"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div><p class="mut" style="max-width:300px;margin:8px auto 0">${obAns.obj} · ${obAns.exp} · ${obAns.dias}. Com vídeos dos professores em cada exercício.</p></div><button class="btn or full" data-go="home" style="margin-top:24px">Ver meu treino</button>`;
+    box.innerHTML = `<div class="ready"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#160A02" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div><div class="obq">Seu treino está pronto</div><p class="mut" style="max-width:300px;margin:8px auto 0">Objetivo: ${obAns.obj}<br>Experiência: ${obAns.exp}<br>${obAns.dias} por semana<br><br>Treino montado pelos professores da Style Fitness, com vídeo em cada exercício.</p></div><button class="btn or full" data-go="home" style="margin-top:24px">Ver meu treino</button>`;
   }
 }
 let POSTS = [
