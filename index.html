@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0B0C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Style Fitness">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Style Fitness App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -346,6 +352,8 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.tiers div{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;border:1px solid var(--line)}.tiers b{display:block;font-size:14px;margin-top:6px}.tiers span{font-size:11.5px;color:var(--mut);line-height:1.3;display:block;margin-top:2px}
 .locs{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;margin:4px 0 12px;color:#A7F3D0}.locs.off{color:var(--mut)}
 .live{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#0F2A1C,#151518 70%);border:1px solid #1F5136;border-radius:20px;padding:16px;margin-top:16px}.live .num{font-family:Oswald,sans-serif;font-size:44px;line-height:1;color:#6EE7A0}.live b{display:block;font-size:15px}.live span{font-size:12.5px;color:#A1A1AA}.dot{width:9px;height:9px;border-radius:50%;background:#22C55E;display:inline-block;margin-right:6px;animation:pulse 1.6s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+.inst{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid #5A3618;border-radius:18px;padding:12px 12px 12px 14px;margin-top:14px}.inst img{width:40px;height:40px;border-radius:10px;flex:none;background:#0B0B0C}.inst .gr b{font-size:14.5px}.inst .gr span{font-size:12.5px;color:var(--mut)}.inst .x{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);flex:none;margin-left:-6px}
+.steps{list-style:none;padding:0;margin:16px 0 4px;text-align:left;counter-reset:st}.steps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}.steps li:before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--or);color:#160A02;font-weight:800;display:grid;place-items:center;flex:none;font-size:13px}
 .calb{display:flex;gap:10px;align-items:flex-start;background:#17171B;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px;color:#D4D4D8;line-height:1.45}
 .mm{display:flex;gap:14px;align-items:center}.mm .os{font-size:24px}.mbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.mbar i{display:block;height:100%;border-radius:9px;background:var(--or)}
 .rk .ini{position:relative}.ph .ini{position:relative}.md{position:absolute;right:-5px;bottom:-5px;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -363,7 +371,8 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div style="margin-top:4vh"><img id="logoImg" alt="Style Fitness Academia — No pain, no gain"><p>Seu treino com os professores da Style Fitness, na palma da mão.</p></div>
   <div class="sbtns"><button class="cta" id="enterAluno">Entrar como aluno <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button class="cta ghost" id="enterProf">Entrar como professor</button>
-  <button class="cta ghost" data-go="painel">Ver painel da academia</button></div>
+  <button class="cta ghost" data-go="painel">Ver painel da academia</button>
+  <button class="cta ghost instBtn" id="installSplash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Instalar o app no celular</button></div>
 </section>
 
 <div class="app">
@@ -375,6 +384,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <div class="mut sm">Segunda-feira</div>
   <h1>Bom treino, Lucas</h1>
   <div class="mut sm" id="fichaLine" style="margin-top:4px"></div>
+  <div class="inst" id="instCard" hidden><img class="markImg" alt=""><div class="gr"><b>Instale o app no seu celular</b><span>Abre em tela cheia, direto da tela inicial. Sem loja de aplicativos.</span></div><button class="postbtn instBtn" id="installHome">Instalar</button><button class="x" id="instClose" aria-label="Fechar aviso de instalação">✕</button></div>
   <button class="hero" data-tr="A" id="homeHero" style="width:100%">
     <span class="tag" id="heroTag">HOJE · TREINO A</span>
     <h2 id="heroTitle">Peito e Tríceps</h2>
@@ -533,6 +543,7 @@ button:active{transform:scale(.96);filter:brightness(1.12)}
   <button data-go="evolucao"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18M6 16l4-5 4 3 6-8"/></svg></i>Evolução</button>
 </div></nav>
 <div class="sv" id="sv" role="dialog" aria-label="Stories"><div class="bgi" id="svBg"></div><div class="bars2" id="svBars"></div><div class="svh"><span id="svAv"></span><div><b id="svWho"></b><em id="svTime"></em></div><button class="svx" id="svClose" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><button class="tapL" id="svPrev" aria-label="Story anterior"></button><button class="tapR" id="svNext" aria-label="Próximo story"></button><div class="svt"><span id="svTag"></span><p id="svText"></p></div></div>
+<div class="modal" id="mInstall" role="dialog" aria-label="Instalar o app"><div class="sheet2" style="text-align:center"><div class="grab"></div><img class="markImg" alt="" style="width:64px;height:64px;border-radius:16px;margin:6px auto 10px;display:block"><h2 id="instT">Instalar o app</h2><div class="mut sm" id="instS" style="margin-top:4px"></div><ol class="steps" id="instSteps"></ol><button class="btn or full" data-close style="margin-top:12px">Entendi</button></div></div>
 <div class="modal" id="mLoc" role="dialog" aria-label="Permitir localização"><div class="sheet2" style="text-align:center"><div class="grab"></div><div class="fimIco" style="background:#1F5136"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#6EE7A0" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h2>Confirmar presença na academia</h2><div class="mut sm" style="margin-top:6px;line-height:1.5">O app usa sua localização <b style="color:var(--ink)">só na hora do check-in</b>, para confirmar que você está na Style Fitness e avisar o professor que você chegou. O app não fica te seguindo e ninguém vê onde você está fora da academia.</div><button class="btn or full" id="locYes" style="margin-top:16px">Permitir localização</button><button class="btn full" id="locNo" style="margin-top:8px;color:var(--mut)">Agora não (uso só o QR code)</button></div></div>
 <div class="modal" id="mDias" role="dialog" aria-label="Mudar dias de treino"><div class="sheet2"><div class="grab"></div><h2>Quantos dias você consegue treinar?</h2><div class="mut sm" style="margin-top:4px">Escolha o que cabe na sua rotina. Seu treino muda agora; no desafio, a nova meta começa no dia 1º do próximo mês.</div><div class="obo" id="diasOpts"></div><button class="btn full" data-close style="margin-top:10px;color:var(--mut)">Cancelar</button></div></div>
 <div class="modal" id="mFim" role="dialog" aria-label="Treino finalizado"><div class="sheet2" style="text-align:center"><div class="grab"></div><div class="fimIco"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 id="fimT">Treino finalizado!</h2><div class="mut sm" id="fimS" style="margin-top:4px"></div><div class="fimSt" id="fimSt"></div><button class="btn or full" id="fimHome">Voltar ao início</button><button class="btn full" id="fimPost" style="margin-top:8px">Postar no Mural</button></div></div>
@@ -896,6 +907,7 @@ function render(){
   const list = EX.filter(e => (libG==='Todos' || e[1]===libG) && e[0].toLowerCase().includes(q));
   $('libList').innerHTML = list.length ? list.map(e => `<button class="row" data-open="${e[0]}">${thumb(e)}<span class="gr"><b>${e[0]}</b><span>${e[1]} · ${e[3]}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('') : '<div class="empty">Nenhum exercício encontrado.</div>';
   $('homeAv').innerHTML = 'L' + medOn('Lucas (você)', 16);
+  $('instCard').hidden = isStandalone() || instHide; document.querySelectorAll('#installSplash').forEach(x=>x.hidden=isStandalone());
   const R = rankNow(), me = R.find(x=>x.me), nOuro = R.filter(x=>x.t==='ouro').length;
   const nome = {ouro:'ouro',prata:'prata',bronze:'bronze'};
   $('chalTitle').textContent = me.t ? `Rumo à medalha de ${nome[me.t]}` : 'Bora buscar sua medalha';
@@ -957,6 +969,22 @@ function profPush(t,p){ if(!arrOn) return; $('pushT').textContent=t; $('pushP').
 function startProfSim(){ profSim.forEach(clearTimeout); profSim=[]; const cnt=()=>ALUNOS.filter((x,i)=>aluno(i).hoje).length;
   profSim.push(setTimeout(()=>{ if(now()!=='prof') return; const a=ALUNOS.find(x=>x.n==='Ana Paula'); if(a.hoje) return; a.hoje=true; a.chg=0; a.last='agora'; renderProf(); profPush('Chegou na academia: Ana Paula', `${a.tr} · agora são ${cnt()} alunos na academia`); }, 3500));
   profSim.push(setTimeout(()=>{ if(now()!=='prof') return; const j=ALUNOS.find(x=>x.n==='Júlia Torres'); if(!j.hoje) return; j.hoje=false; j.last='hoje'; renderProf(); profPush('Júlia Torres finalizou o treino', `Treino E concluído · agora são ${cnt()} alunos na academia`); }, 11000)); }
+// Instalação sem loja (PWA)
+let installEv = null, instHide = false;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA), inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\//.test(UA);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; render(); });
+addEventListener('appinstalled', () => { installEv = null; instHide = true; render(); toast('App instalado! Procure o ícone da Style Fitness na tela inicial'); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+function installGuide(){ let t='Instalar o app', sub='', st=[];
+  if (inApp){ t='Abra no navegador primeiro'; sub='Dentro do Instagram ou do Facebook não dá para instalar.'; st=['Toque nos três pontinhos no canto da tela','Escolha <b>Abrir no navegador</b> (Chrome ou Safari)','Lá, toque de novo em <b>Instalar o app no celular</b>']; }
+  else if (isIOS){ sub='No iPhone a instalação é pelo Safari, em 3 toques.'; st=['Abra este link no <b>Safari</b>','Toque em '+'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.2" style="vertical-align:-3px" aria-label="ícone Compartilhar"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'+' <b>Compartilhar</b>, na barra de baixo','Role e toque em <b>Adicionar à Tela de Início</b>, depois em <b>Adicionar</b>']; }
+  else if (isAndroid){ sub='No Android a instalação é pelo Chrome.'; st=['Toque nos três pontinhos <b>⋮</b> no canto de cima do Chrome','Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>','Confirme em <b>Instalar</b>']; }
+  else { t='Abra no celular'; sub='O app foi feito para o celular do aluno.'; st=['Mande este link para o seu celular (WhatsApp, por exemplo)','Abra no Chrome (Android) ou no Safari (iPhone)','Toque em <b>Instalar o app no celular</b>']; }
+  $('instT').textContent=t; $('instS').textContent=sub; $('instSteps').innerHTML=st.map(x=>`<li><span>${x}</span></li>`).join(''); $('mInstall').classList.add('on'); }
+async function doInstall(){ if (isStandalone()){ toast('O app já está instalado neste celular'); return; }
+  if (installEv){ installEv.prompt(); const r = await installEv.userChoice; installEv=null; if (r.outcome!=='accepted') toast('Tudo bem. Você pode instalar depois pelo início'); render(); return; }
+  installGuide(); }
 const leaveFim = () => { $('mFim').classList.remove('on'); go('home'); };
 // Depois de concluir algo, o app leva o aluno para a próxima tela
 function exFinished(){ setTimeout(() => { back(); if (allDone()) setTimeout(showFim, 450); }, 650); }
@@ -999,6 +1027,8 @@ document.addEventListener('click', ev => {
   if (d.dias){ const n=+d.dias, keep=lockDias; $('mDias').classList.remove('on'); if(n===(parseInt(obAns.dias)||5)) return; obAns.dias = n+(n>1?' dias':' dia'); buildPlan(); lockDias=keep; render();
     toast(n===keep ? 'Plano de volta ao original' : `Treino atualizado para ${n} ${n>1?'dias':'dia'}. No desafio, vale a partir de 1º de dezembro.`); return; }
   if (b.id === 'lembTgl'){ lembOn=!lembOn; render(); if(lembOn){ const k=WEEK[0][1]||'A'; $('pushT').textContent=`Hoje é dia de ${k==='Z'?'cardio':'Treino '+k}`; $('pushP').textContent='Ainda dá tempo! Seu treino está pronto no app. Se hoje não der, tudo bem: amanhã tem mais.'; $('push').classList.add('on'); clearTimeout(pushT); pushT=setTimeout(()=>$('push').classList.remove('on'),4500); } else toast('Lembretes desligados'); return; }
+  if (b.classList && b.classList.contains('instBtn')){ doInstall(); return; }
+  if (b.id === 'instClose'){ instHide=true; render(); return; }
   if (b.id === 'fimHome'){ leaveFim(); return; }
   if (b.id === 'fimPost'){ $('mFim').classList.remove('on'); go('mural'); setTimeout(()=>$('newPost').click(), 450); return; }
   if (b.id === 'newPost'){ if(isMinor()) return; if(!checked){ toast('Faça check-in na academia para postar'); $('mQR').classList.add('on'); return; } if(postedToday){ toast('Você já postou hoje. Volte amanhã!'); return; } if(!rulesOk){ $('mRules').classList.add('on'); return; } postKind='treino'; postPhoto=false; renderComposer(); $('capIn').value=`${KINDS.treino.ab}! Bora.`; $('blurTgl').classList.toggle('on',blurOn); $('mPost').classList.add('on'); return; }
